@@ -27,8 +27,8 @@
 # ENV:     gviz_env (Gviz 1.54, txdbmaker 1.6, R 4.5.3; envs/locked/gviz_env.full.yml)
 #
 # TRACKS:  genome axis, MAKER gene bodies, MAKER transcripts, input-subtracted
-#          coverage (BPM, 50 bp) of the REPRESENTATIVE replicate of each site
-#          (04.2 REP_MAP) on a SHARED y-axis, pooled MACS2 peaks of each site.
+#          coverage (BPM, 50 bp): MEAN of all replicates of each site (coverageMode = "mean") or every
+#          replicate ("replicates"), on a SHARED y-axis; significant site shaded; pooled MACS2 peaks of each site.
 # GENES:   a gene is a candidate when a significant DiffBind site (FDR <= cutoff,
 #          chosen direction) overlaps its TSS +/- 2 kb (as Fig. 3B) AND that site
 #          lies inside a pooled peak of the site where it is higher.
@@ -77,7 +77,9 @@ topN      <- 5       # [EDIT] how many candidate genes to render
 
 promoterFlank <- 2000                                         # [FIXED] +/- 2 kb TSS window (Fig. 3B)
 excludeGenes  <- c("gene5911", "gene2811", "gene12689")       # artifact TSS loci: never used as examples
-trackHeights  <- c(1, 1, 2, 2, 0.6, 0.6)                      # [EDIT] genes, transcripts, coverage x2, peaks x2
+coverageMode  <- "mean"                                       # [EDIT] "mean" = mean of all replicates per site (main figures); "replicates" = one track per replicate (check/supplement)
+covHeight     <- 2                                            # [EDIT] height of each coverage track (genes and transcripts = 1, peaks = 0.6)
+siteFlank     <- 1000                                         # [EDIT] bp shown beyond the significant site
 trackColors   <- c("firebrick3", "grey30")                    # [EDIT] coverage: targetPop, refPop
 mtContigName  <- "Mt"                                         # Mt contig name in the structural GFF3 (checked 2026-11-27)
 
@@ -87,13 +89,14 @@ if (length(args) >= 4) { targetPop <- args[1]; refPop <- args[2]; markName <- ar
 if (length(args) >= 5) fdrCut    <- as.numeric(args[5])
 if (length(args) >= 6) direction <- args[6]
 if (length(args) >= 7) topN      <- as.integer(args[7])
-if (!direction %in% c("up", "down") || is.na(fdrCut) || is.na(topN)) {
+if (length(args) >= 8) coverageMode <- args[8]
+if (!direction %in% c("up", "down") || is.na(fdrCut) || is.na(topN) || !coverageMode %in% c("mean", "replicates")) {
   stop("Bad settings: direction must be up/down, FDR and topN numeric")
 }
 
 # ---- output folder: NEW every run, never overwritten -------------------------
 contrastID <- paste0(targetPop, "_", markName, "_", tolower(dayName), "_vs_", refPop)
-outDir <- file.path(outBase, paste0(contrastID, "_FDR_", fdrCut, "_", direction, "_",
+outDir <- file.path(outBase, paste0(contrastID, "_FDR_", fdrCut, "_", direction, "_", coverageMode, "_",
                                     format(Sys.time(), "%Y%m%d_%H%M%S")))
 if (dir.exists(outDir)) stop("Output folder already exists; nothing overwritten: ", outDir)
 dir.create(outDir, recursive = TRUE)
@@ -184,8 +187,8 @@ makeGViz <- function(annotationFile = "", reads = c(), peaks = c(),
                       strand = geneRows$strand)
 
     geneBodyTrack <- AnnotationTrack(range = geneGR, group = geneIDS,
-                                     fontcolor.item = "black", just.group = "above",
-                                     name = "Culex tarsalis Genes", cex.title = 1)
+                                     fontcolor.item = "black", just.group = "above", groupAnnotation = "group",
+                                     name = "Genes", cex.title = 1)   # [CHANGED] short track name
     peakLists <- c(peakLists, geneBodyTrack)
   }
 
@@ -193,7 +196,7 @@ makeGViz <- function(annotationFile = "", reads = c(), peaks = c(),
     tx <- if (is.null(txdb)) txdbmaker::makeTxDbFromGFF(annotationFile, format = "gff3") else txdb   # [CHANGED] reuse the TxDb built once
     transcriptTrack <- GeneRegionTrack(range = tx,
                                        genome = "Culex tarsalis",
-                                       name = "Culex tarsalis Transcripts",
+                                       name = "Transcripts",   # [CHANGED] short track name
                                        cex.title = 1)
     peakLists <- c(peakLists, transcriptTrack)
   }
@@ -245,6 +248,33 @@ makeGViz <- function(annotationFile = "", reads = c(), peaks = c(),
 }
 
 
+# [CHANGED] coverage tracks for one region: replicate bigWigs binned to 50 bp; mean per site or every replicate; shared ylim
+coverageTracks <- function(chrom, from, to, bin = 50) {
+  s <- floor((from - 1) / bin) * bin + 1; e <- ceiling(to / bin) * bin; nb <- (e - s + 1) / bin
+  rng <- GRanges(chrom, IRanges(s, e))
+  binned <- function(f) {
+    gr <- tryCatch(rtracklayer::import(f, format = "BigWig", which = rng), error = function(err) GRanges())
+    if (length(gr) == 0) return(rep(0, nb))
+    ir <- restrict(ranges(gr), start = s, end = e, keep.all.ranges = TRUE)
+    v <- as.numeric(coverage(ir, weight = gr$score, width = e))[s:e]
+    colMeans(matrix(v, nrow = bin))
+  }
+  tiles <- GRanges(chrom, IRanges(seq(s, e, by = bin), width = bin))
+  mk <- function(vals, nm, colr) DataTrack(range = tiles, data = vals, type = "histogram", name = nm, cex.title = 1, fill.histogram = colr, col.histogram = colr)
+  tgt <- vapply(tgtAll$bigWig, binned, numeric(nb)); ref <- vapply(refAll$bigWig, binned, numeric(nb))
+  if (coverageMode == "mean") {
+    trks <- list(mk(rowMeans(tgt), paste0(targetPop, " mean (n=", ncol(tgt), ")"), trackColors[1]),
+                 mk(rowMeans(ref), paste0(refPop, " mean (n=", ncol(ref), ")"), trackColors[2]))
+    vals <- c(rowMeans(tgt), rowMeans(ref))
+  } else {
+    trks <- c(lapply(seq_len(ncol(tgt)), function(j) mk(tgt[, j], tgtAll$Sample[j], trackColors[1])),
+              lapply(seq_len(ncol(ref)), function(j) mk(ref[, j], refAll$Sample[j], trackColors[2])))
+    vals <- c(tgt, ref)
+  }
+  yl <- c(min(0, vals), max(0.1, vals))
+  lapply(trks, function(tr) { displayPars(tr) <- list(ylim = yl); tr })
+}
+
 # [CHANGED] shared y-axis: one ylim from all coverage bigWigs over the plotted region
 sharedYlim <- function(bwFiles, chrom, from, to) {
   rng <- GRanges(chrom, IRanges(from, to))
@@ -267,7 +297,7 @@ plotAligns <- function(tracks, chromosome, start, end, gene = "", heights = c(),
                        showAxis = TRUE, baseSize = 1,
                        background.title = "black",
                        autoTitle = FALSE, geneLookupTable = NULL,
-                       titleCex = 1.1, bwFiles = NULL) {                                    # [CHANGED] bwFiles
+                       titleCex = 1.1, bwFiles = NULL, highlight = NULL) {                                    # [CHANGED] bwFiles
 
   if (nchar(gene) > 0) {
     myannot <- AnnotationDbi::select(txdb, keys = c(gene),
@@ -294,6 +324,9 @@ plotAligns <- function(tracks, chromosome, start, end, gene = "", heights = c(),
     })
   }
 
+  if (length(highlight) == 2) {   # [CHANGED] shade the significant DiffBind site
+    tracks <- list(HighlightTrack(trackList = tracks, start = highlight[1], end = highlight[2], chromosome = chromosome[1], fill = "#FFE9A8", col = "#E0B000", inBackground = TRUE))
+  }
   if (showAxis) {
     tracks <- c(GenomeAxisTrack(), tracks)
     if (length(heights) == 0) {
@@ -308,9 +341,9 @@ plotAligns <- function(tracks, chromosome, start, end, gene = "", heights = c(),
 
   plotTracks(tracks, sizes = heights, main = title,
              from = start, to = end, transcriptAnnotation = "symbol",
-             groupAnnotation = "group", just.group = "above",
+             just.group = "above",   # [CHANGED] group labels only on the gene track (no peak-ID labels)
              chromosome = chromosome,
-             title.width = 1.5,
+             title.width = 1.5, cex.title = 0.8,   # [CHANGED] smaller track titles (no overlap)
              cex.main = titleCex,
              background.title = "grey75",
              col.title = "black")
@@ -419,14 +452,17 @@ pickRep <- function(pop) {                                                      
 tgtSamp  <- pickRep(targetPop)
 refSamp  <- pickRep(refPop)
 popSamps <- if (direction == "up") tgtSamp else refSamp     # site where the chosen sites are higher
-bwFiles  <- c(tgtSamp$bigWig, refSamp$bigWig)
+allRep   <- function(pop) { s <- allSamps[allSamps$Population == pop & allSamps$Factor == markName & allSamps$Day == dayName, ]; s[order(s$Replicate), ] }   # [CHANGED] all replicates of each site
+tgtAll   <- allRep(targetPop)
+refAll   <- allRep(refPop)
+bwFiles  <- c(tgtAll$bigWig, refAll$bigWig)
 
 myTracksPop <- makeGViz(annotationFile = structuralNoMt,
                         peaks = c(tgtSamp$Peaks, refSamp$Peaks),
                         geneBodies = TRUE,
                         transcripts = TRUE,
                         peakNames = c(paste(targetPop, "peaks"), paste(refPop, "peaks")),
-                        reads = bwFiles,                                                    # [CHANGED] input-subtracted bigWigs (paper used input-subtracted bigWigs)
+                        reads = c(),                                                        # [CHANGED] coverage tracks are built per gene (coverageTracks)
                         alignNames = c(tgtSamp$Sample, refSamp$Sample),
                         colorBySignal = FALSE,
                         showPeakIDs = FALSE,
@@ -442,7 +478,9 @@ for (k in seq_along(dataIdx)) {
 diffGR <- GRanges(seqnames = popEnriched$chr,                                               # [CHANGED] significant sites in the chosen direction (was ALL sites)
                   ranges = IRanges(start = popEnriched$start, end = popEnriched$end),
                   Fold = popEnriched$Fold,
-                  FDR = popEnriched$FDR)
+                  FDR = popEnriched$FDR,
+                  ConcT = popEnriched[[paste0("Conc_", targetPop)]],   # [CHANGED] DiffBind concentrations (log2) of both sites
+                  ConcR = popEnriched[[paste0("Conc_", refPop)]])
 
 # [CHANGED] window = TSS +/- promoterFlank (strand-aware), as Fig. 3B; was the whole gene body +/- 2 kb
 structGenesFlanked <- suppressWarnings(promoters(structGenes, upstream = promoterFlank,
@@ -462,6 +500,8 @@ diffAnnotated <- data.frame(
   site_end   = end(diffGR)[subjectHits(ov)],
   Fold       = mcols(diffGR)$Fold[subjectHits(ov)],
   FDR        = mcols(diffGR)$FDR[subjectHits(ov)],
+  ConcT      = mcols(diffGR)$ConcT[subjectHits(ov)],
+  ConcR      = mcols(diffGR)$ConcR[subjectHits(ov)],
   stringsAsFactors = FALSE
 )
 
@@ -472,6 +512,7 @@ diffAnnotated$note <- geneLookup$note[
 ]
 
 diffAnnotated <- diffAnnotated[order(diffAnnotated$FDR, -abs(diffAnnotated$Fold)), ]
+names(diffAnnotated)[names(diffAnnotated) %in% c("ConcT", "ConcR")] <- paste0("Conc_", c(targetPop, refPop))   # [CHANGED] e.g. Conc_ZH, Conc_BF
 cat("Gene-site pairs with the site in TSS +/- ", promoterFlank, " bp: ", nrow(diffAnnotated), "\n", sep = "")
 
 
@@ -517,23 +558,28 @@ for (i in seq_len(nPlot)) {
                            ", Fold=", round(hit$Fold, 2),
                            ", FDR=", format(hit$FDR, digits = 2)), 1, 100)
 
-  savePlot(file.path(outDir, sprintf("%02d_%s", i, hit$gene_ID)),
+  from_i    <- max(1, min(hit$gene_start - promoterFlank, hit$site_start - siteFlank))   # [CHANGED] window = gene +/- 2 kb, widened to include the site + siteFlank
+  to_i      <- max(hit$gene_end + promoterFlank, hit$site_end + siteFlank)
+  covTr     <- coverageTracks(hit$seqnames, from_i, to_i)
+  tracks_i  <- c(myTracksPop[1:2], covTr, myTracksPop[3:4])
+  heights_i <- c(1, 1, rep(covHeight, length(covTr)), 1, 1)
+  savePlot(file.path(outDir, sprintf("%02d_%s", i, hit$gene_ID)), height = 1.5 + 0.6 * sum(c(0.5, heights_i)),
            plotExpr = quote(
-             plotAligns(myTracksPop,
+             plotAligns(tracks_i,
                         chromosome = hit$seqnames,
-                        start = max(1, hit$gene_start - promoterFlank),
-                        end   = hit$gene_end + promoterFlank,
+                        start = from_i,
+                        end   = to_i,
                         title = title_i,
-                        heights = trackHeights,
+                        heights = heights_i,
                         titleCex = 0.9,
-                        bwFiles = bwFiles)
+                        highlight = c(hit$site_start, hit$site_end))   # [CHANGED] shade the significant site
            ))
   cat("Plotted", i, "of", nPlot, ":", hit$gene_ID, "\n")
 }
 if (nPlot == 0) cat("No candidate genes for this contrast/cutoff/direction; nothing plotted.\n")
 
 writeLines(c(paste("contrast:", contrastID), paste("FDR <=", fdrCut), paste("direction:", direction),
-             paste("topN:", topN), paste("DiffBind file:", diffFile),
+             paste("topN:", topN), paste("coverage:", coverageMode), paste("DiffBind file:", diffFile),
              paste("coverage tracks:", paste(bwFiles, collapse = " ")),
              paste("peak tracks:", tgtSamp$Peaks, refSamp$Peaks),
              paste("notes GTF used:", file.exists(notesGTF))),
