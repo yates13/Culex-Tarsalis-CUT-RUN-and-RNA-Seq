@@ -112,7 +112,7 @@ cat("Contrast:", contrastID, " FDR <=", fdrCut, " direction:", direction, " topN
 #                    merged in (the "note" attribute). Used ONLY to look up a
 #                    gene's description, matched by genomic COORDINATES.
 # ---------------------------------------------------------------------------
-structuralNoMt <- file.path(refDir, sub("\\.gff3\\.gz$", "_noMt.gff3", basename(structuralGZ)))   # [CHANGED] input is .gz on Alpine; stripped copy kept in 07_Gviz/reference
+structuralNoMt <- file.path(refDir, sub("\\.gff3\\.gz$", "_noMt_maker.gff3", basename(structuralGZ)))   # [CHANGED] input is .gz on Alpine; stripped copy kept in 07_Gviz/reference
 
 # Defined ONCE here; referenced everywhere else (makeGViz, importPeaks, etc.)
 macsPeakCols <- c(signalValue = "numeric", pValue = "numeric",
@@ -131,9 +131,9 @@ importPeaks <- function(f) {
 # ---------------------------------------------------------------------------
 if (!file.exists(structuralNoMt)) {
   rawLines  <- readLines(gzfile(structuralGZ))                                               # [CHANGED] read the .gz directly
-  keepLines <- grepl("^#", rawLines) | !grepl(paste0("^", mtContigName, "\t"), rawLines)
+  keepLines <- grepl("^#", rawLines) | (!grepl(paste0("^", mtContigName, "\t"), rawLines) & grepl("^[^\t]+\tmaker\t(gene|mRNA|exon|CDS|five_prime_UTR|three_prime_UTR)\t", rawLines))   # [CHANGED] keep only MAKER gene models (was 618 MB, mostly repeat/alignment rows; 36.6 GB RAM)
   writeLines(rawLines[keepLines], structuralNoMt)
-  cat("Wrote", structuralNoMt, "(", sum(!keepLines), "Mt lines removed )\n")
+  cat("Wrote", structuralNoMt, "(", sum(!keepLines), "Mt and non-MAKER lines removed )\n")
 }
 
 # Quick sanity check - abort early with a clear message if repair failed
@@ -149,7 +149,7 @@ testtx <- txdbmaker::makeTxDbFromGFF(structuralNoMt, format = "gff3")           
 # Gene-body GRanges, used for coordinate-based ID lookups and peak overlaps
 structGFF   <- rtracklayer::import(structuralNoMt)                                         # [CHANGED] was the raw file (still had Mt)
 structGenes <- structGFF[structGFF$type == "gene"]
-cat("Structural genes (no Mt):", length(structGenes), "\n")
+cat("Structural genes (no Mt):", length(structGenes), "\n"); cat("TxDb transcripts:", length(transcripts(testtx)), "\n")
 
 
 # ---------------------------------------------------------------------------
