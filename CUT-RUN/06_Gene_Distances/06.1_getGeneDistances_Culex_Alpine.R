@@ -20,8 +20,8 @@
 #
 # SETTINGS (same as the NAS script): FDR <= 0.1, distance 2000 bp (nearest gene END,
 #          either end, OR the peak overlaps the gene body), featureFilter "gene".
-#          exclude = "^Mt$": the mitochondrial contig is named "Mt" in CtarK1.fa
-#          (the old "^Mt_CtarK1" matched nothing; Mt genes are not in the MAKER GTF anyway).
+#          exclude = "^Mt$": drops GFF rows on the mito contig, named "Mt" in the GFF3
+#          (BAMs and peaks name it Mt_CtarK1_noOVERLAP_RC.1, which this does not match; no effect: no Mt gene in the MAKER GTF, no significant Mt site).
 ################################################################################
 
 library("tools")

@@ -39,14 +39,14 @@
 #       "No R1 file found for array index N".
 #   Either edit that line, or override it at submission (no editing needed):
 #        N=$(wc -l < r1_file_list.txt)
-#        sbatch --array=1-${N} 01_fastp_Cxt.sh
+#        sbatch --array=1-${N} 01.1_fastp_Cxt.sh
 #   Other useful forms:
 #        sbatch --array=1-${N}%20 01.1_fastp_Cxt.sh   # at most 20 tasks at once
 #        sbatch --array=5,17 01.1_fastp_Cxt.sh        # rerun only tasks 5 and 17
 #
 # NOTES
-#   - If a sample has no matching R2 file, the task prints a message and exits
-#     without error. If the output count is low, check the logs for
+#   - If a sample has no matching R2 file, the task prints a message and exits 1
+#     (the task shows as FAILED). If tasks fail, check the logs for
 #     "No R2 found".
 #   - Paths to check before running: INDIR, OUTDIR, and the email address above.
 ################################################################################

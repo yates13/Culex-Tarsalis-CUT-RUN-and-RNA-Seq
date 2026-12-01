@@ -1,9 +1,9 @@
 #!/bin/bash
-# config.sh - single source of truth for paths, environments and Slurm settings
+# config.sh - NOT USED YET (no script sources it). Planned single source of truth for paths, environments and Slurm settings
 # for the Culex tarsalis CUT&RUN + RNA-seq pipeline on Alpine.
 #
 # Use: add ONE line near the top of every script, after `set -euo pipefail`:
-#   source /scratch/alpine/.colostate.edu/c832500103/Cxt_Cut_Run_Pipeline/Culex-Tarsalis-CUT-RUN-and-RNA-Seq/config.sh
+#   source /scratch/alpine/.colostate.edu/c832500103/Cxt_Cut_Run_Pipeline/Culex-Tarsalis-CUT-RUN-and-RNA-Seq/CUT-RUN/config.sh
 # Use the absolute path. Slurm copies the job script elsewhere before running it,
 # so a path relative to the script will not resolve.
 #
