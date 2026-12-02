@@ -174,6 +174,7 @@ for TARGET in AC ME SR; do
         n=${#ZH_SAMPLES[@]}
         PLOT_COLORS=("${COLOR_PALETTE[@]:0:$n}")
 
+        # One line per replicate. plotProfile averages with the mean across regions (default), so one extreme region can move a line; gene5911 was removed from the TSS list for this reason. The y-axis is fixed, so values beyond it are cut off.
         plotProfile \
             -m "$MATRIX_ZH" \
             -out "${OUTDIR}/${TARGET}_${DAY}_ZH_profile.png" \

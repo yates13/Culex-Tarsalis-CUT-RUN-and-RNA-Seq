@@ -71,5 +71,6 @@ conda activate ${PROJ}/conda_envs/deeptools_kernel_v2 || { echo "ERROR: conda ac
 # ----------------------------
 # Combine the group matrices (samples side by side)
 # ----------------------------
+# cbind puts the samples of all four groups side by side (BF, MP, SF, ZH order, 72 samples). It needs identical regions in the same order in every matrix. Steps 4.2 and 4.3 read the sample names from this file.
 computeMatrixOperations cbind -m matrix_BF.gz matrix_MP.gz matrix_SF.gz matrix_ZH.gz -o matrix_combined_gene_only_bed_file.gz
 #computeMatrixOperations rbind -m matrix_BF.gz matrix_MP.gz matrix_SF.gz matrix_ZH.gz -o matrix_combined_gene_only_bed_file.gz

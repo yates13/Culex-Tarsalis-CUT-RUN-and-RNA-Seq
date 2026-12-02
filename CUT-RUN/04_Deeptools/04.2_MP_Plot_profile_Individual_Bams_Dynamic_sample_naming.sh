@@ -88,6 +88,9 @@
 # NOTES
 #   - The script stops on any error (set -e), for example if a sample name is
 #     not found in the combined matrix.
+#   - Run the four group scripts one at a time. They all write the same
+#     matrix_<TARGET>_<DAY>_ALL.gz files, so running them at once can make one
+#     overwrite another mid-run.
 #   - Paths to check before running: SCRATCH, DEEPTOOLS_DIR, and the email above.
 ################################################################################
 
@@ -166,6 +169,7 @@ for TARGET in AC ME SR; do
         n=${#MP_SAMPLES[@]}
         PLOT_COLORS=("${COLOR_PALETTE[@]:0:$n}")
 
+        # One line per replicate. plotProfile averages with the mean across regions (default), so one extreme region can move a line; gene5911 was removed from the TSS list for this reason. The y-axis is fixed, so values beyond it are cut off.
         plotProfile \
             -m "$MATRIX_MP" \
             -out "${OUTDIR}/${TARGET}_${DAY}_MP_profile.png" \

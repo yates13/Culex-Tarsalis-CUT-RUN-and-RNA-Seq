@@ -23,7 +23,7 @@
 #            sample names, which must match the matrix sample labels)
 # OUTPUT:  6 plots, one per TARGET (AC, ME, SR) x DAY (D1, D3):
 #            04.2_Representative_Replicates/Figures/All_Marks_By_Day/<DAY>/<TARGET>_<DAY>_AllMarks.png
-#          6 subset matrices in 04_Deeptools (kept for the heatmap step):
+#          6 subset matrices in 04_Deeptools (the heatmap script makes its own):
 #            matrix_<TARGET>_<DAY>_AllMarks.gz
 # ENV:     deeptools_kernel_v2 (deepTools computeMatrixOperations, plotProfile)
 # RESOURCES: 2 CPUs, 64 GB, 1 h
@@ -121,6 +121,7 @@ declare -A MARK_COLORS=(
 # Representative replicate for every MARK_TARGET_DAY combination
 # Note: actual sample names use "R1", "R2", "R3"... not "Rep1", "Rep2"...
 # ============================================================
+# One replicate per group is shown. State in the figure legend how it was chosen; all replicates are in the per-group plots (04.2_BF/MP/SF/ZH). REP_MAP is identical in 04.3_Heat_Maps.sh.
 declare -A REP_MAP=(
     [BF_AC_D1]="R1"  [BF_AC_D3]="R4"  [BF_ME_D1]="R2"  [BF_ME_D3]="R2"  [BF_SR_D1]="R3"  [BF_SR_D3]="R3"
     [MP_AC_D1]="R2"  [MP_AC_D3]="R3"  [MP_ME_D1]="R3"  [MP_ME_D3]="R1"  [MP_SR_D1]="R1"  [MP_SR_D3]="R3"
@@ -194,6 +195,7 @@ for TARGET in AC ME SR; do
             -o "$MATRIX_TD"
 
         # Plot all groups together on the fixed y-axis
+        # Values beyond YMIN/YMAX are cut off, so check that no line is clipped. plotProfile uses the mean across regions (default).
         plotProfile \
             -m "$MATRIX_TD" \
             -out "${DAY_DIR}/${TARGET}_${DAY}_AllMarks.png" \

@@ -21,7 +21,7 @@
 #            SF, or ZH), from the input-subtracted bigWigs made in Step 4.0
 #            (00_BigWig_Files_Individual_Bams). Each entry is a full path ending
 #            in <sample>_inputsubtracted.bw, separated by whitespace or newlines.
-#          CtarK1_TSS.bed = transcription start sites (reference regions)
+#          CtarK1_TSS_excl_artifacts.bed = transcription start sites (reference regions, see REFERENCE_BED below)
 # OUTPUT:  in the folder you submit from, per group:
 #            matrix_<GROUP>.gz     (deepTools matrix, TSS -2 kb to +2 kb)
 #            region_<GROUP>.bed    (regions kept, in matrix order)
@@ -95,6 +95,7 @@ conda activate ${PROJ}/conda_envs/deeptools_kernel_v2 || { echo "ERROR: conda ac
 # together (see CHANGING THE ARRAY SIZE above).
 POPS=(BF MP SF ZH)
 POP=${POPS[$SLURM_ARRAY_TASK_ID]}
+# No script builds the chunk files; check them before submitting: wc -w bw_chunks/chunk_*.txt should give 18 per group (3 targets x 2 days x 3 replicates), all paths under 00_BigWig_Files_Individual_Bams.
 CHUNK="bw_chunks/chunk_${POP}.txt"
 BIGWIGS=$(cat "$CHUNK")
 
@@ -116,6 +117,7 @@ echo "Population: $POP  |  Files: $(echo $BIGWIGS | wc -w)"
 # ----------------------------
 # Compute the matrix
 # ----------------------------
+# computeMatrix reference-point at the TSS, +-2 kb. The BED strand column is used, so minus-strand genes are flipped (upstream is always on the left). Defaults: 10 bp bins, mean per bin; bins past a contig end are NaN (missing, not zero). Every group gets the same regions in the same order, which cbind in 4.1.2 needs.
 computeMatrix reference-point \
     --referencePoint TSS \
     -b 2000 -a 2000 \

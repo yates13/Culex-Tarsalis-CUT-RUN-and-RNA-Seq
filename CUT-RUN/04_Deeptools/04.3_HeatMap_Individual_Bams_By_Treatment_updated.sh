@@ -140,6 +140,7 @@ BASE_TITLE=$1
 # ============================================================
 # HEATMAP SETTINGS
 # ============================================================
+# RdBu with a fixed symmetric range (-1 to 1, white = 0), the same for every heatmap. Values beyond +-1 saturate; missing data (past a contig end) is drawn white. Row order is the plotHeatmap default: sorted by descending mean over all samples in the plotted matrix, so every panel has the same gene order.
 COLORMAP="RdBu"
 Z_MIN="-1.0"
 Z_MAX="1.0"

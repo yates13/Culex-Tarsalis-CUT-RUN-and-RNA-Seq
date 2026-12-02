@@ -32,6 +32,7 @@
 ################################################################################
 
 set -eo pipefail
+# OUTLIER rule: mean Spearman with the 2 sibling inputs below MIN_COR, or more than GAP below the best input of the trio.
 MIN_COR=0.80
 GAP=0.10
 
@@ -49,9 +50,11 @@ BAMS=$(ls ${BAMDIR}/*-IN-*-Cxt.bam | sort -V)
 LABELS=$(for b in $BAMS; do basename "$b" -Cxt.bam; done)
 echo "Inputs: $(echo $BAMS | wc -w)"
 
+# Read counts in 10 kb bins for every filtered input BAM (24). Counts are raw; Spearman uses ranks only, so sequencing depth does not matter for it.
 multiBamSummary bins -b $BAMS -l $LABELS --binSize 10000 -p 8 \
     -o "$OUT/inputs_10kb.npz" --outRawCounts "$OUT/inputs_10kb_counts.tab"
 
+# Clustered correlation heatmaps; --skipZeros drops bins that are empty in every input. The matrices are saved (.tab) for the summary below.
 plotCorrelation -in "$OUT/inputs_10kb.npz" -c spearman -p heatmap --skipZeros --plotNumbers \
     --plotTitle "Input BAMs, Spearman (10 kb bins)" -o "$OUT/inputs_spearman_heatmap.png" \
     --outFileCorMatrix "$OUT/inputs_spearman.tab"
@@ -59,6 +62,7 @@ plotCorrelation -in "$OUT/inputs_10kb.npz" -c pearson --log1p -p heatmap --skipZ
     --plotTitle "Input BAMs, Pearson log1p (10 kb bins)" -o "$OUT/inputs_pearson_heatmap.png" \
     --outFileCorMatrix "$OUT/inputs_pearson.tab"
 
+# Per input: mean correlation with its siblings (same site and day), with the other day and with the other sites; flag OUTLIER by the rule above.
 python - "$OUT" "$MIN_COR" "$GAP" <<'EOF'
 import sys
 out, min_cor, gap = sys.argv[1], float(sys.argv[2]), float(sys.argv[3])

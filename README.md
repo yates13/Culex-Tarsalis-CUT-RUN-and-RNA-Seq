@@ -332,9 +332,9 @@ sbatch --array=1-$(wc -l < treatment_bam_list.txt) 00_Create_Bigwigs_Individual_
 
 Output: `<sample>_inputsubtracted.bw` in `00_BigWig_Files_Individual_Bams/`. Finished samples are skipped on resubmission.
 
-**4.0.5 and 4.0.6 QC.** After 4.0, run `bash <path_to_repo>/CUT-RUN/04_Deeptools/04.0.5_QC_bigwig.sh` from `04_Deeptools`. It checks for one non-empty bigWig per treatment BAM and reads the newest bigWig logs to confirm each one used an input from the same day. Before 4.1, run `sbatch <path_to_repo>/CUT-RUN/04_Deeptools/04.0.6_QC_tss.sh` and queue 4.1 behind it. It checks that `CtarK1_TSS.bed` has 1 bp rows with a strand and that every contig name in it is in the BAM header; if the names did not match, every plot would come out flat without an error.
+**4.0.5 and 4.0.6 QC.** After 4.0, run `bash <path_to_repo>/CUT-RUN/04_Deeptools/04.0.5_QC_bigwig.sh` from `04_Deeptools`. It checks for one non-empty bigWig per treatment BAM and reads the newest bigWig logs to confirm each one used an input from the same day. Before 4.1, run `sbatch <path_to_repo>/CUT-RUN/04_Deeptools/04.0.6_QC_tss.sh` and queue 4.1 behind it. It checks that `CtarK1_TSS_excl_artifacts.bed` has 1 bp rows with a strand and that every contig name in it is in the BAM header; if the names did not match, every plot would come out flat without an error.
 
-**4.1 Signal matrices** (`04.1_ComputeMatrix_Individual_array.sh`). One group (BF, MP, SF, ZH) per array task, TSS -2 kb to +2 kb. It reads the bigWigs listed in `bw_chunks/chunk_<GROUP>.txt` and the `CtarK1_TSS.bed` regions, and writes `matrix_<GROUP>.gz` and `region_<GROUP>.bed`:
+**4.1 Signal matrices** (`04.1_ComputeMatrix_Individual_array.sh`). One group (BF, MP, SF, ZH) per array task, TSS -2 kb to +2 kb. It reads the bigWigs listed in `bw_chunks/chunk_<GROUP>.txt` and the `CtarK1_TSS_excl_artifacts.bed` regions, and writes `matrix_<GROUP>.gz` and `region_<GROUP>.bed`:
 
 ```bash
 ls bw_chunks/
