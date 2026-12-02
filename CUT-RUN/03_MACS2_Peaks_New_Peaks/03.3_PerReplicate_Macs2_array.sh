@@ -60,6 +60,7 @@ if [[ ${#BAMS[@]} -ne ${EXPECTED} ]]; then
     echo "ERROR: found ${#BAMS[@]} target BAMs, expected ${EXPECTED}" >&2; exit 1
 fi
 
+# Task N takes the Nth target BAM of the sorted list above (72 tasks).
 BAM=${BAMS[$((SLURM_ARRAY_TASK_ID - 1))]}
 SAMPLE=$(basename "$BAM" | sed 's/-Cxt\.bam$//')
 SITE=$(echo "$SAMPLE" | cut -d- -f1)
@@ -83,6 +84,7 @@ if [[ "$MARK" == "ME" ]]; then MACS_FLAGS="--broad"; else MACS_FLAGS=""; fi     
 
 echo "Task ${SLURM_ARRAY_TASK_ID}: ${SAMPLE} | input $(basename ${INPUT_BAM}) | flags '${MACS_FLAGS}'"
 
+# Same MACS2 call as Step 3.1 (same -g, --keep-dup all, --slocal 2372; --extsize 250 has no effect with BAMPE), but the treatment is ONE filtered replicate BAM, not the merged BAM. MACS2 messages go to <sample>.macs2.log.
 macs2 callpeak \
     -t ${BAM} \
     -c ${INPUT_BAM} \
@@ -96,4 +98,5 @@ macs2 callpeak \
     --outdir ${PEAK_DIR} \
     > ${PEAK_DIR}/${SAMPLE}.macs2.log 2>&1
 
+# Summary line for the .out log. For ME it counts the broadPeak AND the gappedPeak file, so the peak number printed there is inflated; 03.4 counts the broadPeak file only.
 echo "Done: $(ls ${PEAK_DIR}/*_peaks.*Peak | xargs -n1 basename) ($(cat ${PEAK_DIR}/*_peaks.*Peak | wc -l) peaks)"

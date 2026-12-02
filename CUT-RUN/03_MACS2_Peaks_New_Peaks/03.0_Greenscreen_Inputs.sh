@@ -39,8 +39,8 @@
 #   Refuses to run if 03.0_Greenscreen/ already exists, so earlier results are
 #   never overwritten. To rerun with other settings, rename the old folder or
 #   change OUT_NAME below.
-#   This step changes no existing peaks, matrices or figures. Applying the list
-#   (03.1 peaks, 4.1 --blackListFileName) is done later, into new output folders.
+#   This step changes no existing peaks, matrices or figures. The list is not
+#   applied anywhere (supplementary check only, decision 2026-11-23).
 #
 # SETTINGS TO CHECK
 #   QVAL_MIN=10       -log10 q cutoff for input peaks (paper: 10)
@@ -141,6 +141,7 @@ for BAM in "${INPUT_BAMS[@]}"; do
     echo "[$count/${#INPUT_BAMS[@]}] $SAMPLE"
 
     # --nomodel/--extsize are not used: with BAMPE MACS2 uses the real fragments
+    # --keep-dup auto here (03.1 uses all): this step is a supplementary check and its output is not used downstream.
     macs2 callpeak \
         -t "$BAM" \
         -f ${FORMAT} \

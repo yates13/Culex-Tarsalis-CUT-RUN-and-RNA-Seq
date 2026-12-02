@@ -79,8 +79,11 @@ mkdir -p ${PEAK_OUT}
 # ----------------------------
 # MACS2 settings
 # ----------------------------
+# -g = effective genome size. 800000000 is the whole assembly, not the mappable size (non-N bases: 789,669,167).
 GENOME_SIZE=800000000
+# BAMPE: MACS2 pairs the mates and uses the real fragments, so no fragment-size model or shift is used.
 FORMAT="BAMPE"
+# all = keep duplicate fragments (the MACS2 default is 1). Duplicates are not removed anywhere in this pipeline.
 KEEP_DUP="all"
 
 # ----------------------------
@@ -92,6 +95,7 @@ count=0
 # ----------------------------
 # Loop over every merged BAM
 # ----------------------------
+# The loop runs one MACS2 job at a time and MACS2 is single-threaded, so only 1 of the 8 CPUs is used.
 for BAM in ${BAMDIR}/*-merged-sorted.bam; do
     count=$((count + 1))
     SAMPLE=$(basename "$BAM" | sed 's/-merged-sorted\.bam$//')
@@ -116,6 +120,7 @@ for BAM in ${BAMDIR}/*-merged-sorted.bam; do
 
     # Find matching input control
     DAY=$(echo "$SAMPLE" | cut -d- -f3)   # same-day input: D3 samples use the D3 input
+    # Same-day input for this treatment: the merged <TREATMENT>-IN-<DAY>-rep... BAM (03.2 checks the day afterwards, not the treatment).
     INPUT_BAM=$(ls ${BAMDIR}/${TREATMENT}-IN-${DAY}-*-merged-sorted.bam 2>/dev/null | head -1 || true)
 
     if [[ -z "$INPUT_BAM" ]]; then
@@ -148,6 +153,7 @@ for BAM in ${BAMDIR}/*-merged-sorted.bam; do
     # ----------------------------
     # Run MACS2
     # ----------------------------
+    # --extsize 250 is not used with BAMPE (real fragments); do not report it. --slocal 2372 is the local-background window (MACS2 default 1000); the reason for 2372 is not documented. -q stays at the default 0.05 and --broad adds the default --broad-cutoff 0.1. Messages are appended to macs2.log.
     macs2 callpeak \
         -t ${BAM} \
         -c ${INPUT_BAM} \

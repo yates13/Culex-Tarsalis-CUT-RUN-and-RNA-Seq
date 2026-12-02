@@ -34,12 +34,14 @@ mkdir -p ${OUTDIR}
 
 printf "condition\tpooled_peaks\treplicate_peaks\tin_ge1\tin_ge2\tpct_ge2\tin_all\n" > ${OUT}
 
+# One pass per pooled peak set (24).
 for D in ${POOLED}/*-rep*/; do
     COND=$(basename "$D")                       # e.g. BF-AC-D1-rep123
     SMD=$(echo "$COND" | cut -d- -f1-3)         # e.g. BF-AC-D1
     MARK=$(echo "$COND" | cut -d- -f2)
     if [[ "$MARK" == "ME" ]]; then EXT=broadPeak; else EXT=narrowPeak; fi
 
+    # P = pooled peak file; REPS = the per-replicate peak files of the same treatment, mark and day (stops unless there are exactly 3).
     P=$(ls ${D}*_peaks.${EXT})
     mapfile -t REPS < <(ls ${PERREP}/${SMD}-R*/*_peaks.${EXT} 2>/dev/null)
     if [[ ${#REPS[@]} -ne 3 ]]; then
@@ -50,11 +52,13 @@ for D in ${POOLED}/*-rep*/; do
     RN=$(for r in "${REPS[@]}"; do wc -l < "$r"; done | paste -sd, -)
 
     # For each replicate, the pooled peaks it overlaps (each pooled peak once per replicate)
+    # bedtools intersect -u lists each pooled peak that overlaps (at least 1 bp) a peak of one replicate, once per replicate. Pooling the 3 lists and counting identical coordinates gives, per pooled peak, in how many replicates it was found (1 to 3).
     COUNTS=$(for r in "${REPS[@]}"; do bedtools intersect -u -a "$P" -b "$r" | cut -f1-3; done \
              | sort | uniq -c | awk '{print $1}')
     GE1=$(echo "$COUNTS" | grep -c . || true)
     GE2=$(echo "$COUNTS" | awk '$1>=2' | wc -l)
     ALL=$(echo "$COUNTS" | awk '$1>=3' | wc -l)
+    # in_ge1, in_ge2, in_all = pooled peaks found in at least 1, at least 2, all 3 replicates; pct_ge2 = in_ge2 as % of pooled peaks. Report only: pooled peaks are not filtered by this.
     PCT=$(awk -v a=$GE2 -v b=$NP 'BEGIN{printf "%.1f", 100*a/b}')
 
     printf "%s\t%d\t%s\t%d\t%d\t%s\t%d\n" "$COND" "$NP" "$RN" "$GE1" "$GE2" "$PCT" "$ALL" >> ${OUT}
