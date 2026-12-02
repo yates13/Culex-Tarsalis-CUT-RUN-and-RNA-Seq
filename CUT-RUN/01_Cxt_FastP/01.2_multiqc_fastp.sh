@@ -23,9 +23,12 @@
 # (It is light enough to run directly with `bash 01.2_multiqc_fastp.sh` too.)
 ################################################################################
 
+# MultiQC reads the fastp JSON files and builds one HTML report summarizing the fastp numbers for every sample.
+# It is a visual summary only and checks no values: the PASS / WARN / FAIL gate for this step is 01.1.5_QC_fastp.sh.
 SCRATCH=/scratch/alpine/.colostate.edu/c832500103
 PIPE=${SCRATCH}/Cxt_Cut_Run_Pipeline/Round1_Round2_With_Duplicates
 
+# FASTP_OUT = where 01.1 wrote the *_fastp.json files. MQC_OUT = where the report goes (MultiQC default names: multiqc_report.html and a multiqc_data folder).
 FASTP_OUT=${PIPE}/01_Cxt_FastP/01.1_Cxt_fastp_out
 MQC_OUT=${PIPE}/01_Cxt_FastP/01.2_FastP_MultiQC/MultiQC_out
 
@@ -35,7 +38,9 @@ conda activate ${PROJ}/conda_envs/multiqc_env || { echo "ERROR: conda activate m
 
 set -eo pipefail
 
+# Stop with an error if the fastp output folder does not exist.
 [[ -d "$FASTP_OUT" ]] || { echo "ERROR: fastp output folder not found: $FASTP_OUT" >&2; exit 1; }
 mkdir -p "$MQC_OUT"
 
+# multiqc searches FASTP_OUT for report files it recognises (here the fastp JSONs) and writes the report to MQC_OUT.
 multiqc "$FASTP_OUT" -o "$MQC_OUT"
