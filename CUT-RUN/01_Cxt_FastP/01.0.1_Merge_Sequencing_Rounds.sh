@@ -24,17 +24,22 @@
 # Next step: 01.0.2_Md5sum_Check.sh
 ################################################################################
 
+# Strict mode: stop on any error (-e), any unset variable (-u), or a failure anywhere in a pipe (pipefail).
 set -euo pipefail
 
+# Both paths can be overridden from the shell, e.g. RAW_DIR=/some/test/dir bash 01.0.1_Merge_Sequencing_Rounds.sh
 RAW_DIR="${RAW_DIR:-/scratch/alpine/.colostate.edu/c832500103/Cxt_Cut_Run_Raw_Files}"
 MERGED_DIR="${MERGED_DIR:-${RAW_DIR}/00_Merged_Raw}"
 ROUNDS=(First_Round_Sequencing Second_Round_Sequencing Third_Round_Sequencing)  # oldest -> newest
 
+# 1. Check that all three round folders exist before touching anything.
 cd "$RAW_DIR"
 for r in "${ROUNDS[@]}"; do
     [[ -d "$r" ]] || { echo "ERROR: ${RAW_DIR}/${r} not found"; exit 1; }
 done
 
+# 2. Safety check: 00_Merged_Raw may hold only symlinks. If it holds a real FASTQ (copied in by hand),
+#    stop rather than risk deleting data. Otherwise delete the old symlinks so a rerun starts clean.
 mkdir -p "$MERGED_DIR"
 if find "$MERGED_DIR" -mindepth 1 -maxdepth 1 -name '*.fastq.gz*' ! -type l | grep -q .; then
     echo "ERROR: $MERGED_DIR contains real files, not symlinks. Not touching it."
@@ -42,6 +47,11 @@ if find "$MERGED_DIR" -mindepth 1 -maxdepth 1 -name '*.fastq.gz*' ! -type l | gr
 fi
 find "$MERGED_DIR" -mindepth 1 -maxdepth 1 -type l -delete
 
+# 3. Find every R1 in each round, oldest round first, and remember one source per sample:
+#      SRC_DIR[sample]   = folder holding the copy that will be used
+#      SRC_ROUND[sample] = round that copy came from
+#      OLDER[sample]     = older round(s) whose copy is ignored (reported in the manifest)
+#    Older copies are dropped, not pooled with the newer reads.
 declare -A SRC_DIR SRC_ROUND OLDER
 problems=0
 
@@ -49,6 +59,7 @@ problems=0
 for r in "${ROUNDS[@]}"; do
     declare -A seen_this_round=()
     while IFS= read -r f; do
+        # Sample name = file name without the Illumina suffix _R1_001.fastq.gz
         s=$(basename "$f"); s=${s%_R1_001.fastq.gz}
         if [[ -n "${seen_this_round[$s]:-}" ]]; then
             echo "PROBLEM: $s appears twice inside $r ($f and ${seen_this_round[$s]})"
@@ -70,6 +81,8 @@ for r in "${ROUNDS[@]}"; do
     unset seen_this_round
 done
 
+# 4. Link each sample from the round chosen above. R2 and both .md5 files are taken from the SAME folder
+#    as R1, so mates and checksums are never mixed across rounds. One manifest row per sample.
 MANIFEST="${MERGED_DIR}/merge_manifest.tsv"
 printf 'sample\tround_used\tsuperseded_rounds\tr1_md5\tr2_md5\n' > "$MANIFEST"
 
@@ -84,6 +97,7 @@ for s in $(printf '%s\n' "${!SRC_ROUND[@]}" | sort); do
     fi
     ln -s "$r1" "${MERGED_DIR}/"
     ln -s "$r2" "${MERGED_DIR}/"
+    # The .md5 files are only linked here; 01.0.2 recomputes and compares the checksums.
     md5_status=()
     for fq in "$r1" "$r2"; do
         if [[ -f "${fq}.md5" ]]; then
@@ -98,6 +112,7 @@ for s in $(printf '%s\n' "${!SRC_ROUND[@]}" | sort); do
     linked=$((linked + 1))
 done
 
+# 5. Summary for the log. Any PROBLEM above makes the script exit 1 (the other samples are still linked).
 echo
 echo "== Samples linked into $MERGED_DIR: $linked ($((linked * 2)) FASTQs)"
 echo "== Samples per round used:"
