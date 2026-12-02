@@ -22,11 +22,14 @@
 # OUTPUT:  in 02.2_Cxt_HisatAligned_Cleaned, per sample:
 #            <sample>.sam            (alignments)
 #            <sample>.hisat2.log     (HISAT2 alignment summary)
-# INDEX:   00_Cxt_Indexed_Genome/CtarK1_index (built by 02.1_runBuildCtark1Genome_alpine.sh)
+# INDEX:   00_Cxt_Indexed_Genome/hisatIndex/CtarK1_index (built by 02.1_runBuildCtark1Genome_alpine.sh)
 # ENV:     hisat2_env_fixed
 # RESOURCES per task: 4 CPUs, 16 GB, 4 h
 # HISAT2 flags: --no-spliced-alignment (CUT&RUN is genomic, not RNA),
 #               --no-mixed (only pairs where both mates align), --mm (memory-mapped index)
+#
+# Not set, so HISAT2 defaults apply: -k 5 (up to 5 alignments per read for a linear index; extra ones get the secondary flag, which 02.3.1 later removes) and -X 500 (maximum fragment length 500 bp).
+# --phred33 states the quality encoding (ASCII Phred+33). --no-unal is not used, so reads that fail to align stay in the SAM as unaligned records.
 #
 # BEFORE SUBMITTING (run from 02_Cxt_Alignment):
 #   1. mkdir -p logs
@@ -63,6 +66,7 @@ echo "[$0] Job: $SLURM_JOB_NAME | Task ID: $SLURM_ARRAY_TASK_ID"
 # ----------------------------
 # Environment setup
 # ----------------------------
+# module purge clears any modules loaded on the login node, so only the conda environment tools are used.
 module purge
 
 SCRATCH=/scratch/alpine/.colostate.edu/c832500103
@@ -83,6 +87,7 @@ OUT_DIR=${SCRATCH}/Cxt_Cut_Run_Pipeline/Round1_Round2_With_Duplicates/02_Cxt_Ali
 INDEX=${SCRATCH}/Cxt_Cut_Run_Pipeline/00_Cxt_Indexed_Genome/hisatIndex/CtarK1_index
 filename=${SCRATCH}/Cxt_Cut_Run_Pipeline/Round1_Round2_With_Duplicates/02_Cxt_Alignment/FastqTrimmed.txt
 mkdir -p $OUT_DIR
+# slurm_logs is created but not used: the job logs go to logs/ (see the #SBATCH --output and --error lines at the top).
 mkdir -p ${SCRATCH}/Cxt_Cut_Run_Pipeline/Round1_Round2_With_Duplicates/02_Cxt_Alignment/slurm_logs
 
 # ----------------------------
@@ -103,14 +108,18 @@ echo "Total files found: $(wc -l < ${filename})"
 # =========================
 # Select file for this task
 # =========================
+# Read FastqTrimmed.txt line by line and align only the line whose 0-based position equals this task array ID (task 0 = first line).
+# If the array ID is past the last line, nothing runs and the task still ends successfully (see CHANGING THE ARRAY SIZE above).
 linenum=0
 while read -r line
 do
   if [ $SLURM_ARRAY_TASK_ID -eq $linenum ]
   then
     R1=${FASTQ_DIR}/${line}
+    # R2 = the same file name with _R1_ swapped for _R2_.
     R2=${R1/_R1_/_R2_}
     BASE=$(basename $R1)
+    # SAMPLE = the file name before _R1_trimmed; it names the .sam and the .hisat2.log.
     SAMPLE=${BASE%%_R1_trimmed*}
 
     # Safety check
@@ -122,6 +131,8 @@ do
     # =========================
     # Run HISAT2
     # =========================
+    # --no-mixed: a pair is reported only if both mates align. --no-spliced-alignment: genomic reads, no splice junctions. --mm: memory-mapped index.
+    # -p uses the CPUs Slurm gave this task (4). The alignment summary (stderr) goes to <sample>.hisat2.log; the SAM is written uncompressed.
     hisat2 \
       --phred33 \
       --mm \
