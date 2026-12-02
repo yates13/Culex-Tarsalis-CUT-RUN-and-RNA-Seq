@@ -78,7 +78,7 @@ topN      <- 5       # [EDIT] how many candidate genes to render
 promoterFlank <- 2000                                         # [FIXED] +/- 2 kb TSS window (Fig. 3B)
 excludeGenes  <- c("gene5911", "gene2811", "gene12689")       # artifact TSS loci: never used as examples
 coverageMode  <- "mean"                                       # [EDIT] "mean" = mean of all replicates per site (main figures); "replicates" = one track per replicate (check/supplement)
-covHeight     <- 2                                            # [EDIT] height of each coverage track (genes and transcripts = 1, peaks = 0.6)
+covHeight     <- 2                                            # [EDIT] height of each coverage track (genes, transcripts and peaks = 1.8)
 siteFlank     <- 1000                                         # [EDIT] bp shown beyond the significant site
 trackColors   <- c("firebrick3", "grey30")                    # [EDIT] coverage: targetPop, refPop
 mtContigName  <- "Mt"                                         # Mt contig name in the structural GFF3 (checked 2026-11-27)
@@ -562,7 +562,7 @@ for (i in seq_len(nPlot)) {
   to_i      <- max(hit$gene_end + promoterFlank, hit$site_end + siteFlank)
   covTr     <- coverageTracks(hit$seqnames, from_i, to_i)
   tracks_i  <- c(myTracksPop[1:2], covTr, myTracksPop[3:4])
-  heights_i <- c(1, 1, rep(covHeight, length(covTr)), 1, 1)
+  heights_i <- c(1.8, 1.8, rep(covHeight, length(covTr)), 1.8, 1.8)   # [CHANGED] taller label tracks so rotated titles fit
   savePlot(file.path(outDir, sprintf("%02d_%s", i, hit$gene_ID)), height = 1.5 + 0.6 * sum(c(0.5, heights_i)),
            plotExpr = quote(
              plotAligns(tracks_i,
