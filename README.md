@@ -145,7 +145,7 @@ Each step has a QC script that runs after it. All of them load `CUT-RUN/QC/qc_li
 
 | QC script | Run after | Checks | Run with |
 |---|---|---|---|
-| `01_Cxt_FastP/01.0.3_QC_raw.sh` | 0.2 (checksums) | 2 FASTQs per sample; no checksum failures (WARN: file with no `.md5`) | `bash` |
+| `01_Cxt_FastP/01.0.3_QC_raw.sh` | 0.2 (checksums) and the `FastqTrimmed.txt` list from Step 2 | 2 FASTQs per sample; no checksum failures (WARN: file with no `.md5`) | `bash` |
 | `01_Cxt_FastP/01.1.5_QC_fastp.sh` | 1 and 2 (trimming, renaming) | trimmed pair and fastp report for every sample (WARN: low read count) | `bash` |
 | `02_Cxt_Alignment/02.3.5_QC_align.sh` | 2.3 | HISAT2 log complete; BAM passes `samtools quickcheck` and is indexed (WARN: alignment rate below 20%) | `sbatch` |
 | `02_Cxt_Alignment/02.4.5_QC_merge.sh` | 2.4, before Step 3 | one merged BAM per condition; replicate tag matches the BAMs on disk; merged reads equal the sum of the replicates | `sbatch` |
@@ -191,7 +191,7 @@ cut -f1 md5_results.tsv | sort | uniq -c
 grep -v '^OK' md5_results.tsv
 ```
 
-**QC.** Then run `bash <path_to_repo>/CUT-RUN/01_Cxt_FastP/01.0.3_QC_raw.sh` from `01_Cxt_FastP`. It checks the FASTQ count and the checksum results, and warns about any file with no `.md5`.
+**QC.** Then run `bash <path_to_repo>/CUT-RUN/01_Cxt_FastP/01.0.3_QC_raw.sh` from `01_Cxt_FastP`. It checks the FASTQ count and the checksum results, and warns about any file with no `.md5`. It reads the sample count from `FastqTrimmed.txt` (built in Step 2), so on a fresh run it can only run after trimming and renaming; before that it stops with `FAIL missing: .../FastqTrimmed.txt`.
 
 **1. Trim reads.** Build the R1 list in the merged raw folder (`00_Merged_Raw`). Its line count is the array size:
 
@@ -296,7 +296,7 @@ ls ${bamdir}/*.bam | xargs -n1 basename | sed 's/-R[0-9]-Cxt\.bam//' | sort -u >
 sbatch --array=1-$(wc -l < ${mergedir}/conditions.txt) 02.4_BamMerge_With_replicate_counts_array.sh
 ```
 
-BAM names must follow `<condition>-R<n>-Cxt.bam`. Outputs per condition: `<condition>-rep<digits>-merged-sorted.bam` and its `.bai`. The unsorted `-merged.bam` intermediates can be deleted.
+BAM names must follow `<condition>-R<n>-Cxt.bam`. Outputs per condition: `<condition>-rep<digits>-merged-sorted.bam` and its `.bai`. The `-merged.bam` intermediates (already sorted) can be deleted.
 
 **2.4.5 QC.** After 2.4, run `sbatch <path_to_repo>/CUT-RUN/02_Cxt_Alignment/02.4.5_QC_merge.sh` from `02_Cxt_Alignment`, and queue Step 3 behind it. It checks that every condition has a merged BAM, that the replicate tag in its name matches the replicate BAMs on disk, and that the merged read count equals the sum of the replicates. A 2.4 task killed during sorting leaves `*.tmp.NNNN.bam` files; a rerun then cannot create its own temporary files, skips them and loses reads without failing. The 2.4 script now deletes these files before sorting, and this check catches any read loss.
 

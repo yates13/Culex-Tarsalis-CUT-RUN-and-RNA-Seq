@@ -105,7 +105,7 @@ fi
 # Matching R2 file: swap _R1_ for _R2_
 R2=${R1/_R1_/_R2_}
 if [[ ! -f "$INDIR/$R2" ]]; then
-    echo "No R2 found for $R1 - skipping."
+    echo "No R2 found for $R1 - task failed."
     exit 1
 fi
 

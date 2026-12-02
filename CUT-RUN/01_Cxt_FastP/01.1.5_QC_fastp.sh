@@ -11,7 +11,7 @@
 #SBATCH --mem=4G
 
 ################################################################################
-# QC for Step 1.1 (fastp). Run after 01.1_fastp_Cxt.sh and 01.1_fix_sample_names.sh.
+# QC for Step 1.1 (fastp). Run after 01.1_fastp_Cxt.sh and 01.1_fix_sample_names.sh. Also needs FastqTrimmed.txt (built from the fastp output after renaming).
 # Checks: trimmed R1/R2 and fastp report for every sample. WARN: reads after filtering < 25% of the target median.
 # Output: QC/fastp_qc.tsv and QC/fastp_summary.txt in Round1_Round2_With_Duplicates.
 # FAIL exits 1 (cancels anything queued behind it with afterok); WARN exits 0.

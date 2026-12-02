@@ -52,6 +52,7 @@
 #     replaces the old report.
 #   - --ignore "*.err" and --ignore "logs/" keep job logs out of the scan.
 #   - --title sets the report title and the report file name.
+#   - --replace-names sample_rename.tsv (in this folder) maps old sample names to new ones, two tab-separated columns per line. It lists 3 samples (BF-SR-D1-R1, SF-SR-D1-R2, SF-SR-D1-R3: _Cxt to -Cxt) and fixes duplicate rows for them in the report.
 #   - An optional MultiQC config file (multiqc_config.yaml) can be added with
 #     -c to control sample naming. It is commented out at the end of the command.
 #
@@ -64,13 +65,14 @@
 # NOTES
 #   - Paths to check before running: the input and output paths in the multiqc
 #     command, and the email above.
-#   - The SCRATCH and PIPELINE variables below are defined but not used by the
+#   - The SCRATCH and PIPELINE lines below are commented out and not used by the
 #     multiqc command, which uses full paths.
 ################################################################################
 
 # ----------------------------
 # Environment setup
 # ----------------------------
+# This script uses the project path with the @; MultiQC is Python and runs fine with it. The no-@ rule in the scripts that use hisat2_env_fixed is for the HISAT2 Perl.
 PROJ=/projects/c832500103@colostate.edu
 source ${PROJ}/miniforge3/etc/profile.d/conda.sh || { echo "ERROR: conda.sh not found at ${PROJ}/miniforge3" >&2; exit 1; }
 conda activate ${PROJ}/conda_envs/multiqc_env || { echo "ERROR: conda activate multiqc_env failed" >&2; exit 1; }
@@ -84,6 +86,7 @@ conda activate ${PROJ}/conda_envs/multiqc_env || { echo "ERROR: conda activate m
 # ----------------------------
 # Run MultiQC on the fastp and HISAT2 outputs
 # ----------------------------
+# Scan the fastp output folder and the HISAT2 folder. -o output folder, -f overwrite, --replace-names renames samples (see HOW IT WORKS above), --title names the report.
 multiqc \
     /scratch/alpine/.colostate.edu/c832500103/Cxt_Cut_Run_Pipeline/Round1_Round2_With_Duplicates/01_Cxt_FastP/01.1_Cxt_fastp_out \
     /scratch/alpine/.colostate.edu/c832500103/Cxt_Cut_Run_Pipeline/Round1_Round2_With_Duplicates/02_Cxt_Alignment/02.2_Cxt_HisatAligned_Cleaned \

@@ -11,7 +11,7 @@
 #SBATCH --mem=4G
 
 ################################################################################
-# QC for Step 1.0 (merge + checksums). Run after 01.0.2_Md5sum_Check.sh has finished.
+# QC for Step 1.0 (merge + checksums). Run after 01.0.2_Md5sum_Check.sh has finished. Also needs FastqTrimmed.txt (see the NOTE below).
 # Checks: FASTQ count = 2 x samples; every checksum OK. WARN: files with no .md5.
 # Output: QC/raw_qc.tsv and QC/raw_summary.txt in Round1_Round2_With_Duplicates.
 # FAIL exits 1 (cancels anything queued behind it with afterok); WARN exits 0.

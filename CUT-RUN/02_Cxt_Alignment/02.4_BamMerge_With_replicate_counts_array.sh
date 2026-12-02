@@ -23,7 +23,7 @@
 #            <condition>-rep<digits>-merged-sorted.bam (+ .bai index)
 #            The rep tag lists which replicates went in: rep123 = R1, R2, R3;
 #            rep12 = R1 and R2 only.
-#            <condition>-rep<digits>-merged.bam (unsorted intermediate, safe to delete)
+#            <condition>-rep<digits>-merged.bam (intermediate, already coordinate-sorted because the inputs are; safe to delete)
 # ENV:     hisat2_env_fixed (samtools)
 # RESOURCES per task: 8 CPUs, 16 GB, 4 h
 # If a condition has only one replicate, its BAM is copied instead of merged.
@@ -84,6 +84,7 @@ set -euo pipefail
 # -----------------------------
 # Define directories
 # -----------------------------
+# samdir is defined but not used by this script; only bamdir and mergedir are.
 samdir=${SCRATCH}/Cxt_Cut_Run_Pipeline/Round1_Round2_With_Duplicates/02_Cxt_Alignment/02.2_Cxt_HisatAligned_Cleaned
 bamdir=${SCRATCH}/Cxt_Cut_Run_Pipeline/Round1_Round2_With_Duplicates/02_Cxt_Alignment/02.3.1_Cxt_BamFiltered   # filtered BAMs from Step 2.3.1
 mergedir=${SCRATCH}/Cxt_Cut_Run_Pipeline/Round1_Round2_With_Duplicates/02_Cxt_Alignment/02.4_Cxt_BamMerged_with_replicate_count
@@ -108,10 +109,13 @@ echo "----------------------------------------"
 echo "Array task ${SLURM_ARRAY_TASK_ID}: merging condition: $cond"
 
 # Find BAMs for this condition
+# All replicate BAMs of this condition (R1, R2, ...), sorted by name. The unquoted $bams below is safe because the names have no spaces.
 bams=$(ls ${bamdir}/${cond}-R*-Cxt.bam)
 
 # Extract replicate numbers (R1, R2, R3 -> 1 2 3)
+# Replicate numbers taken from the file names (...-R2-Cxt.bam gives 2).
 reps=$(echo "$bams" | sed -E 's/.*-R([0-9]+)-Cxt\.bam/\1/' | tr '\n' ' ')
+# The rep tag joins those numbers: R1,R2,R3 gives rep123; R1,R4,R5 gives rep145 (BF-AC-D3).
 repstring="rep$(echo $reps | tr -d ' ')"
 
 # Count replicates
@@ -121,6 +125,7 @@ echo "Found $count replicate(s): $repstring"
 # Output filename includes repstring
 merged_base="${mergedir}/${cond}-${repstring}-merged.bam"
 
+# The inputs are coordinate-sorted and samtools merge keeps that order (-f overwrites an old output), so the merged BAM is already sorted. With one replicate the BAM is copied instead.
 if [ "$count" -gt 1 ]; then
     echo "Merging $count BAM files..."
     samtools merge -f "$merged_base" $bams
@@ -132,6 +137,7 @@ else
 fi
 
 # Sort + index
+# The re-sort below is not strictly needed (the merge output is already sorted) but is harmless. The -merged-sorted.bam name is what 02.4.5 and the peak step look for.
 sorted="${mergedir}/${cond}-${repstring}-merged-sorted.bam"
 rm -f "${sorted}".tmp.*.bam   # leftovers from a killed run make samtools sort skip chunks and lose reads
 samtools sort -@$nthreads -o "$sorted" "$merged_base"

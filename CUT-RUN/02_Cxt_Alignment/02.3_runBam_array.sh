@@ -41,10 +41,10 @@
 #       "No SAM file found for array index N".
 #   Either edit that line, or override it at submission (no editing needed):
 #        N=$(wc -l < <samdir>/sam_file_list.txt)
-#        sbatch --array=1-${N} 02.3_runBamm_array.sh
+#        sbatch --array=1-${N} 02.3_runBam_array.sh
 #   Other useful forms:
-#        sbatch --array=1-${N}%20 02.3_runBamm_array.sh     # at most 20 tasks at once
-#        sbatch --array=5,17 02.3_runBamm_array.sh          # rerun only tasks 5 and 17
+#        sbatch --array=1-${N}%20 02.3_runBam_array.sh     # at most 20 tasks at once
+#        sbatch --array=5,17 02.3_runBam_array.sh          # rerun only tasks 5 and 17
 #
 # RERUNNING
 #   Safe to resubmit. A sample is skipped if its .bam.bai already exists and is
@@ -69,6 +69,7 @@ PROJ=/projects/.colostate.edu/c832500103   # no "@": Perl in hisat2 breaks on it
 source ${PROJ}/miniforge3/etc/profile.d/conda.sh || { echo "ERROR: conda.sh not found at ${PROJ}/miniforge3" >&2; exit 1; }
 conda activate ${PROJ}/conda_envs/hisat2_env_fixed || { echo "ERROR: conda activate hisat2_env_fixed failed" >&2; exit 1; }
 date
+# Threads for samtools = the CPUs Slurm gave this task (8).
 nthreads=$SLURM_CPUS_PER_TASK
 
 # Stop on errors, including a failure in the middle of a pipe
@@ -107,6 +108,7 @@ echo "Task $SLURM_ARRAY_TASK_ID: Processing $base"
 # ----------------------------
 # Skip if already done
 # ----------------------------
+# Skip rule: the .bai is written last, so a .bai newer than the SAM means this sample finished. A killed job leaves no .bai and is redone.
 if [[ -f "${outdir}/${base}.bam.bai" && "${outdir}/${base}.bam.bai" -nt "$file" ]]; then
     echo "EXISTS: ${base} — skipping"
     exit 0
@@ -115,9 +117,12 @@ fi
 # ----------------------------
 # Bam creation, sorting, and indexing
 # ----------------------------
+# SAM to BAM, piped straight into a coordinate sort (no unsorted BAM on disk). Unaligned reads are still in this BAM; Step 2.3.1 removes them. -S is ignored by current samtools. Sort temp files are written next to the output BAM.
 samtools view -bS -@$nthreads "$file" | \
 samtools sort -@$nthreads -o ${outdir}/${base}.bam
+# Whole-BAM stats of the unfiltered BAM; 02.3.5_QC_align.sh reads this file.
 samtools flagstat ${outdir}/${base}.bam > ${outdir}/${base}_flagstat.txt
+# Index last: this .bai is the done marker the skip rule looks for.
 samtools index -@$nthreads ${outdir}/${base}.bam
 
 echo "Completed: $base"
