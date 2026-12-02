@@ -59,6 +59,7 @@ INDIR="${SCRATCH}/Cxt_Cut_Run_Raw_Files/00_Merged_Raw"   # merged + md5-checked 
 OUTDIR="${PIPE}/01_Cxt_FastP/01.1_Cxt_fastp_out"
 R1_LIST="${INDIR}/r1_file_list.txt"
 
+# Old conda setup (miniconda3 under scratch), kept for reference and not used. The active setup is the miniforge3 one below (env fastp_env).
 #source ${SCRATCH}/miniconda3/etc/profile.d/conda.sh || { echo "ERROR: conda.sh not found at ${SCRATCH}/miniconda3"; exit 1; }
 #conda activate ${SCRATCH}/conda_envs/fastp_env || { echo "ERROR: conda activate rnaPseudo failed"; exit 1; }
 
@@ -74,6 +75,7 @@ mkdir -p $OUTDIR
 # Move into the FASTQ directory
 cd "$INDIR"
 
+# The commented-out loop below is the original serial version (one sample after another, too slow). Kept for reference; the array version below replaced it.
 ######################## Loop through each file (takes to long)
 # Loop through all R1 files
 #for R1 in *R1_001.fastq.gz; do
@@ -90,6 +92,7 @@ cd "$INDIR"
    # fi
 ########################
 
+# Each array task handles ONE sample: task N = line N of r1_file_list.txt.
 ######################## Run as an array
 # Get this task's R1 file (line number = array task ID)
 R1=$(sed -n "${SLURM_ARRAY_TASK_ID}p" "$R1_LIST")
@@ -110,6 +113,12 @@ fi
     SAMPLE=${R1%%_R1_001.fastq.gz}
     echo "Task $SLURM_ARRAY_TASK_ID: Processing sample: $SAMPLE"
 
+    # fastp runs with its DEFAULT filtering: only the inputs, outputs, reports and --thread are set here.
+    # Defaults that apply: adapter trimming on; for paired-end data adapters are removed by read-pair overlap only (--detect_adapter_for_pe is not set);
+    # reads shorter than 15 nt are dropped (-l 15); bases below Q15 count as unqualified and a read is dropped if more than 40% are (-q 15, -u 40);
+    # reads with more than 5 N bases are dropped (-n 5); poly-G trimming switches on automatically for NextSeq/NovaSeq data;
+    # no deduplication (duplicates are kept on purpose) and no overlap base correction (-c is off).
+    # --html and --json are the per-sample QC reports (read by 01.1.5_QC_fastp.sh and MultiQC); --thread 8 matches --cpus-per-task=8.
     fastp \
         -i "$INDIR/$R1" \
         -I "$INDIR/$R2" \
