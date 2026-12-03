@@ -85,6 +85,34 @@
 #   group (diag_peak_origin_all18_2026-11-25.R). This pattern fits both real
 #   differences and selection bias (Lun & Smyth 2014, NAR 42:e95); see the
 #   diagnostics before interpreting large contrasts such as BF vs SF SR D3.
+#
+# WHAT DiffBind DOES WITH THESE INPUTS (checked 2026-12-03 against the DiffBind
+#   documentation and the 24 outputs; numbers are from this run):
+#   Consensus   dba.count default minOverlap = 2. All replicates of a group share
+#               one pooled peak file, so every peak passes and the consensus is
+#               the union of both groups peak sets.
+#   Counting    MAPQ is NOT re-filtered here: mapQCth only applies to DiffBind's
+#               built-in counter (bUseSummarizeOverlaps = FALSE), and the default
+#               is TRUE. The MAPQ >= 10 filter is Step 2.3.1.
+#   Library     dba.normalize default = library size, full library = all reads in
+#               the BAM (DBA_LIBSIZE_FULL), so mito reads count toward library
+#               size (0.03-18.4% of reads per library).
+#   Mito        The default bRemoveM does not drop the mito contig
+#               Mt_CtarK1_noOVERLAP_RC.1: 0-6 mito sites are tested per contrast.
+#               Only ZH vs MP SR D1 has significant ones (5 of 9,164 at FDR <= 0.1).
+#               Not a driver of any result. Plan: exclude Mt before peak calling
+#               at the next realignment.
+#   PeakCaller  "macs" is DiffBind's format for MACS .xls files; these are
+#               narrowPeak/broadPeak files. Checked 2026-12-03: DiffBind reads one
+#               peak fewer than the line count of every pooled file tested
+#               (BF-AC-D1 43,931 of 43,932; SF-AC-D1 37,594 of 37,595; BF-ME-D3
+#               71,378 of 71,379; SF-ME-D3 33,727 of 33,728). This fits the first
+#               line being read as a header (not confirmed in the DiffBind source).
+#               Chromosome names and coordinates in the -OUT.csv files look right.
+#               Effect: at most the first peak of each pooled file is missing from
+#               the consensus (about 0.002% of sites). Kept as "macs" to match the
+#               original sheets; "narrow" is the documented format for narrowPeak
+#               files. Decide with the PI whether to switch at the next rerun.
 ################################################################################
 
 suppressPackageStartupMessages({
@@ -101,6 +129,7 @@ RUN        <- "/scratch/alpine/c832500103@colostate.edu/Cxt_Cut_Run_Pipeline/Rou
 BAM_DIR    <- file.path(RUN, "02_Cxt_Alignment/02.3.1_Cxt_BamFiltered")   # [EDIT]
 INPUT_DIR  <- file.path(RUN, "02_Cxt_Alignment/02.4_Cxt_BamMerged_with_replicate_count")   # [EDIT]
 POOLED_PEAK_DIR <- file.path(RUN, "03_MACS2_Peaks_New_Peaks/03.1_MacsPeaks_with_replicate_count")   # [EDIT]
+# NOTE 2026-12-03: stale folder name. The per-replicate peaks are in 03.3_PerReplicate_Peaks_2026-11-27/<sample>/. Check the name and layout before PEAK_MODE = "per_replicate" is run (it has not been run).
 REP_PEAK_DIR    <- file.path(RUN, "03_MACS2_Peaks_New_Peaks/03.3_MacsPeaks_per_replicate")   # [EDIT]
 OUT_BASE   <- file.path(RUN, "05_DiffBind_2026-11-24")   # [EDIT] new dated name for a new run
 
@@ -156,6 +185,7 @@ if (file.exists(outCSV)) stop("Output already exists, nothing overwritten: ", ou
 # Build the sample sheet from the files that exist, and check every path
 # ------------------------------------------------------------------------------
 peakExt    <- if (ct$mark == "ME") "broadPeak" else "narrowPeak"   # [EDIT] must match Step 3.1 peak type per mark
+# NOTE 2026-12-03: "macs" is the MACS .xls format; for these narrowPeak/broadPeak files DiffBind reads one peak fewer than the file has lines (see PeakCaller in the header). Kept to match the original sheets.
 peakCaller <- "macs"   # [EDIT] as in the original sample sheets
 
 rowsFor <- function(site) {
@@ -204,6 +234,7 @@ print(sheet[, c("SampleID", "Condition", "Replicate")])
 # ------------------------------------------------------------------------------
 # DiffBind
 # ------------------------------------------------------------------------------
+# dba() defaults bRemoveM/bRemoveRandom = TRUE; the mito contig here is NOT removed. dba.count default minOverlap = 2 (see the header).
 db   <- dba(sampleSheet = sheet)
 db   <- dba.count(db, summits = SUMMITS[[ct$mark]], bParallel = FALSE)
 db   <- dba.normalize(db)   # [FIXED] library-size normalization (DiffBind default)

@@ -2,8 +2,9 @@
 # FIGURES (2026-11-25): one PDF with the DiffBind summaries (FDR 0.1, then 0.3)
 #   as pages 1-2, then one edgeR PCA page per contrast.
 #
-# Usage:   Rscript 05_PCA_all18_FDR01_03_2026-11-25.R
-# OUTPUT:  <DB>/figures_FDR0.1_0.3_2026-11-25/DiffBind_summary_FDR0.1_0.3_plus_PCA_2026-11-25.pdf
+# Usage:   Rscript 05_PCA_all24_shortlabels_2026-11-25.R
+# OUTPUT:  <DB>/figures_24contrasts_shortlabels_2026-11-25/DiffBind_summary_FDR0.1_0.3_plus_PCA_24contrasts_shortlabels_2026-11-25.pdf
+#          Dot labels are the replicate number (DBA_REPLICATE); the other 24-contrast script labels by sample ID.
 #   Stops before creating anything if a summary PNG is missing.
 #
 # Reads the saved *_analysis.RDS files only (no DiffBind rerun) and redraws the
@@ -11,8 +12,8 @@
 #   _plots.pdf, see the KNOWN ISSUE in 05.0_DiffBind_Contrasts.R).
 # PCA uses th = 1 = every consensus site, so it does NOT depend on the FDR
 #   cutoff ([FIXED]: using only significant sites would be circular).
-# Every *_analysis.RDS in DB is included (now 24 contrasts, despite "all18" in
-#   the name). Order: D1 then D3; within a day AC, ME, SR; then by name.
+# Every *_analysis.RDS in DB is included (24 contrasts, ZH vs MP added 2026-11-25).
+#   Order: D1 then D3; within a day AC, ME, SR; then by name.
 # A PCA that fails gets a page with the error instead of stopping the run.
 # ENV:     diffbind_env (DiffBind, png). Run on a compute node.
 #
@@ -20,9 +21,8 @@
 #   DB          DiffBind folder (05.0 OUT_BASE)
 #   OUT         NEW output folder (the script stops if it exists)
 #   PDF name    output file name
-#   summary PNG folder: the PNG lines read from DB. For the 24-contrast
-#               summaries, change file.path(DB, ...) to the 05.1 output folder
-#               (e.g. summary_24contrasts_2026-11-25)
+#   summary PNG folder: read from DB/summary_24contrasts_2026-11-25/ (05.1 output).
+#               Change the folder name in the PNG lines if 05.1 wrote elsewhere.
 #   FDR list    c("0.1", "0.3") in two places: which summary PNGs to include
 ################################################################################
 suppressPackageStartupMessages(library(DiffBind))
