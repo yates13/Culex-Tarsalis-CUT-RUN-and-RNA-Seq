@@ -12,6 +12,9 @@
 #            /projects/.../Cxt_reference/Culex-tarsalis_knwr_BASEFEATURES_CtarK1.gff3.gz
 #          filter: column 2 == "maker" and column 3 == "gene" (Mt genes excluded,
 #          same filter as genes_only.gff3 and the TSS BED)
+#          NOTE: the filter drops contig "Mt" by exact name. In this GFF3 the mito contig IS "Mt"
+#          (checked 2026-11-27, see 07.1), so it works here; BAMs and peaks call it Mt_CtarK1_noOVERLAP_RC.1.
+#          GFF3 values are copied as they are: percent-encoded characters (e.g. %3B), if any, are not decoded.
 # OUTPUT:  /projects/.../Cxt_reference/CtarK1_MAKER_genes.gtf   (NEW; refuses to overwrite)
 #          + a copy in Cxt_Cut_Run_Pipeline/00_Cxt_Genome/Genome_gff/
 #          GTF column 9: gene_id "<ID>"; Name "<Name>"; note "<Note>";  (Name/note only if present)

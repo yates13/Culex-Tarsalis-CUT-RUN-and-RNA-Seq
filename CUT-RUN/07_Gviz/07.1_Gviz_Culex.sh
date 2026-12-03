@@ -22,6 +22,9 @@
 # USAGE:   mkdir -p logs   (in the folder you submit from, e.g. $RUN/07_Gviz)
 #          sbatch 07.1_Gviz_Culex.sh                        # USER SETTINGS in the R script
 #          sbatch 07.1_Gviz_Culex.sh ZH BF SR D1 0.1 up 5    # targetPop refPop mark day FDR direction topN
+#          8th argument (optional): coverage mode, mean (default) or replicates (one track per replicate), e.g.
+#          sbatch 07.1_Gviz_Culex.sh ZH BF SR D1 0.1 up 17 mean
+# TIME:    --time=00:30:00 is the default above; the 17-plot runs were submitted with sbatch --time=01:00:00 ...
 # ENV:     gviz_env
 ################################################################################
 

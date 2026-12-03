@@ -22,6 +22,19 @@
 #          either end, OR the peak overlaps the gene body), featureFilter "gene".
 #          exclude = "^Mt$": drops GFF rows on the mito contig, named "Mt" in the GFF3
 #          (BAMs and peaks name it Mt_CtarK1_noOVERLAP_RC.1, which this does not match; no effect: no Mt gene in the MAKER GTF, no significant Mt site).
+# HOW THE DISTANCE IS MEASURED (read from .processChromosome, audited 2026-12-03):
+#   A gene-peak pair is kept when EITHER
+#     (a) the smallest of the four |gene start/end - peak start/end| differences is < 2000 bp
+#         (strict <; strand-blind: near EITHER end of the gene, not a TSS-only window), OR
+#     (b) the peak overlaps the gene body (inGene).
+#   "5 Prime Dist" / "3 Prime Dist" = smallest distance from the gene's 5'/3' end (by strand) to either peak edge.
+#   The FDR filter is applied AFTER pairing, on the "FDR" column. Fold > 0 = higher in the FIRST group of the file name.
+# OUTPUT ROWS ARE GENE-PEAK PAIRS, not genes: a gene with 3 significant sites has 3 rows, and a site near 2 genes
+#   has 2 rows. Count unique "Gene ID" for genes and unique "Peak Start" + "Peak End" for sites.
+# Peaks on a contig with no gene are ignored silently. Unused: topN (default -1) and the "contrast" variable in runDay().
+#   "Peak Number" = row number in the DiffBind CSV (after excludeContig).
+# CAVEAT: DiffBind sites are the union of each group's own pooled peaks, so most significant sites are peaks in one
+#   group only (see the Step 5 notes); a shared peak list would change which sites reach this step.
 ################################################################################
 
 library("tools")

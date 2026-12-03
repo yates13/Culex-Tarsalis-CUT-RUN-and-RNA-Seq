@@ -16,6 +16,12 @@
 #          one row per ChIP library (expected 72; inputs are not listed)
 #          columns: Population,Factor,Day,Replicate,Sample,Peaks,bamReads,bigWig,Representative
 #          (Population/Factor/Day/Peaks/bamReads = same columns as the old CtarK1_Meta_File.csv)
+# NOTES (audited 2026-12-03):
+#   - the sheet stores ABSOLUTE scratch paths (BAM, peaks, bigWig): move the old CSV aside and rerun this script
+#     after any move or purge of the run folder (scratch purge about 2027-02-18).
+#   - REP_MAP is read from the 04.2 script text by pattern ([ZH_SR_D1]="R1"); a changed format stops this script at
+#     the 24-entry check instead of writing a wrong sheet.
+#   - exactly ONE <SITE>-<MARK>-<DAY>-rep* peak folder per group is required (checked).
 #
 # USAGE:   bash 07.0_Make_Gviz_Meta.sh
 ################################################################################

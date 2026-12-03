@@ -8,7 +8,7 @@
 #
 # USAGE:   sbatch 07.1_Gviz_Culex.sh                            (USER SETTINGS below)
 #          sbatch 07.1_Gviz_Culex.sh ZH BF SR D1 0.1 up 5        (override on the command line)
-#                 args: targetPop refPop mark day FDR direction topN
+#                 args: targetPop refPop mark day FDR direction topN  [mean|replicates]
 #          or, in gviz_env:  Rscript 07.1_Gviz_Culex_Alpine.R [same args]
 #
 # INPUT:   DiffBind results  05_DiffBind_2026-11-24/<d1|d3>/<TARGET>_<MARK>_<day>_vs_<REF>-OUT.csv
@@ -36,6 +36,15 @@
 # CAVEAT (2026-11-27): significant sites are mostly peaks called in only one group
 #          (peak-origin bias, Lun & Smyth 2014); a group-blind peak set is planned.
 #          Figures from these DiffBind results are for checking, not final.
+# HOW CANDIDATES AND TRACKS ARE BUILT (audited 2026-12-03):
+#   - candidate = a significant site (chosen direction) overlapping a gene's TSS +/- 2 kb (strand-aware, promoters())
+#     that also lies inside the pooled peak set of the group where it is higher. So every example is, by
+#     construction, a site that is a peak in the higher group (the peak-origin bias above).
+#   - ranked by FDR, then |Fold|; one row per gene (its best site); excludeGenes = the 3 artifact-TSS genes.
+#   - coverage = input-subtracted BPM bigWig of each replicate, averaged over 50 bp bins; "mean" = mean of the
+#     per-replicate tracks (not a pooled bigWig); one y-axis is shared by all coverage tracks of a plot.
+#   - gene titles read "function unknown" while the notes GTF is missing on Alpine.
+#   - blue boxes = pooled MACS2 peaks of each group; yellow band = the significant DiffBind site.
 ################################################################################
 
 suppressPackageStartupMessages({
@@ -291,6 +300,8 @@ sharedYlim <- function(bwFiles, chrom, from, to) {
 # plotAligns: plot a set of tracks over a region, optionally centered on a gene
 # Default gff is the Mt-stripped file and default txdb reuses the one built above.
 #   bwFiles -> if given, all DataTracks get the same y-axis for this region
+#   NOTE: the main loop does not pass bwFiles; the shared y-axis comes from coverageTracks() instead
+#   (sharedYlim() is used only if bwFiles is given).
 # ---------------------------------------------------------------------------
 plotAligns <- function(tracks, chromosome, start, end, gene = "", heights = c(),
                        title = "", gff = structuralNoMt, txdb = testtx,
