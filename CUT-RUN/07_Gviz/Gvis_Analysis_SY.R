@@ -1,3 +1,5 @@
+# STATUS (2026-12-04): NAS ORIGINAL with pre-rerun Z:/ paths (old diffbind_d1/Diff_out). NOT used for any rerun result.
+# The current script is 07_Gviz/07.1_Gviz_Culex_Alpine.R (with the 07.0 sample sheet and the 07.1 .sh). Kept for the record; do not run as is.
 library(Gviz)
 library(GenomicRanges)
 library(rtracklayer)

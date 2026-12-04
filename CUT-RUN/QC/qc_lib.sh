@@ -11,6 +11,9 @@
 # FAIL = missing, broken, or paired with the wrong day: the job exits 1, so
 #        anything queued behind it with --dependency=afterok is cancelled.
 # WARN = outlier (below WARN_FRAC x the median of its group); job exits 0.
+# Paths use the .colostate.edu/c832500103 form on purpose (no "@"; see GOTCHAS.md).
+# low_outliers() uses the true median (mean of the two middle values for an even count) and WARNs below WARN_FRAC x it.
+# A sample list that cannot be read stops the run with a FAIL (need "$LIST" at the bottom of this file).
 ################################################################################
 
 set -uo pipefail

@@ -8,6 +8,10 @@
 # Every job waits for the one before it (afterok); if any step or QC fails, the
 # jobs behind it are cancelled (--kill-on-invalid-dep). Representative-replicate
 # figures (4.2/4.3 representatives) are left out: run them once REP_MAP is chosen.
+# NOT in this chain: 3.3/3.4 (per-replicate peaks, reproducibility), 5 DiffBind, 6 gene distances, 7 Gviz and the
+#   4.2/4.3 representative figures. Run them separately after the chain has finished.
+# PATHS: the .colostate.edu/c832500103 form (no "@") is intended: Perl-based tools fail on "@" (see GOTCHAS.md).
+# CHECK the first printed line: expect "BAMs: 96   conditions: 32   treatment BAMs: 72"; the array sizes come from it.
 #
 # Run on a login node, NOT with sbatch (it only submits jobs):
 #   bash <repo>/CUT-RUN/Rebuild_From_Step2.3.1.sh
