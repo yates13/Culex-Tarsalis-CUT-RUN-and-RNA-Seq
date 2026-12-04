@@ -343,7 +343,7 @@ plotAligns <- function(tracks, chromosome, start, end, gene = "", heights = c(),
     if (length(heights) == 0) {
       heights <- c(0.5, rep(1, length(tracks) - 1))
     } else {
-      heights <- c(0.5, heights)
+      heights <- c(0.8, heights)   # [CHANGED] taller axis row: 2-line title clipped the upper tick labels
     }
   } else if (length(heights) == 0) {
     heights <- rep(1, length(tracks))
@@ -564,11 +564,11 @@ nPlot <- min(topN, nrow(diffWithPeaks))
 for (i in seq_len(nPlot)) {
   hit <- diffWithPeaks[i, ]   # [CHANGED] starts at rank 1 (original plotted row 2)
 
-  note_i  <- if (is.na(hit$note)) "function unknown" else paste0(substr(sub("\\s*\\[.*$", "", hit$note), 1, 45), "; ", hit$confidence)   # [CHANGED] name (max 45 chars); confidence
-  title_i <- substr(paste0(hit$gene_ID, " (", note_i, ") - ", enrichedPop, "-enriched, ",
+  note_i  <- if (is.na(hit$note)) "function unknown" else paste0(sub("\\s*\\[.*$", "", hit$note), "; ", hit$confidence)   # [CHANGED] full name; confidence (title is 2 lines)
+  title_i <- substr(paste0(hit$gene_ID, " (", note_i, ")\n", enrichedPop, "-enriched, ",
                            targetPop, " vs ", refPop, " ", markName, " ", dayName,
                            ", Fold=", round(hit$Fold, 2),
-                           ", FDR=", format(hit$FDR, digits = 2)), 1, 150)   # [CHANGED] room for name + confidence
+                           ", FDR=", format(hit$FDR, digits = 2)), 1, 200)   # [CHANGED] line 1 = gene + name, line 2 = contrast
 
   from_i    <- max(1, min(hit$gene_start - promoterFlank, hit$site_start - siteFlank))   # [CHANGED] window = gene +/- 2 kb, widened to include the site + siteFlank
   to_i      <- max(hit$gene_end + promoterFlank, hit$site_end + siteFlank)
