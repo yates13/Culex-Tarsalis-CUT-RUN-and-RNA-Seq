@@ -16,8 +16,8 @@
 #          sample sheet      CUT-RUN/07_Gviz/CtarK1_Gviz_Meta_Alpine.csv (made by 07.0)
 #          structural GFF3   Cxt_reference/Culex-tarsalis_knwr_BASEFEATURES_CtarK1.gff3.gz
 #                            (MAKER genes, ID=gene<N>; same IDs/coords as CtarK1_MAKER_genes.gtf)
-#          notes GTF         Cxt_reference/basefeatures_updated_high_confidence.with_notes.gtf
-#                            (OPTIONAL: without it, titles say "function unknown")
+#          notes GTF         basefeatures_realgenes.annotated.mosquito_rescue.v3_confidence.gtf (v4 gene names; /projects backup)
+#                            (matched by coordinates; title = name; confidence. Unlabeled genes say "function unknown")
 # OUTPUT:  <run>/07_Gviz/<TARGET>_<MARK>_<day>_vs_<REF>_FDR_<fdr>_<direction>_<timestamp>/   (NEW folder)
 #            NN_<gene>.pdf / .png   one genome-track figure per candidate gene (topN)
 #            candidates.csv         all candidate genes, ranked (FDR, then |Fold|)
@@ -43,7 +43,7 @@
 #   - ranked by FDR, then |Fold|; one row per gene (its best site); excludeGenes = the 3 artifact-TSS genes.
 #   - coverage = input-subtracted BPM bigWig of each replicate, averaged over 50 bp bins; "mean" = mean of the
 #     per-replicate tracks (not a pooled bigWig); one y-axis is shared by all coverage tracks of a plot.
-#   - gene titles read "function unknown" while the notes GTF is missing on Alpine.
+#   - gene titles = v4 name (first 45 chars); confidence. The 1,956 unlabeled genes read "function unknown".
 #   - blue boxes = pooled MACS2 peaks of each group; yellow band = the significant DiffBind site.
 ################################################################################
 
@@ -73,7 +73,7 @@ REF  <- "/projects/c832500103@colostate.edu/Cxt_reference"                      
 diffbindDir   <- file.path(RUN, "05_DiffBind_2026-11-24")                                    # [EDIT] DiffBind results (d1/, d3/)
 metaFile      <- file.path(REPO, "CUT-RUN/07_Gviz/CtarK1_Gviz_Meta_Alpine.csv")             # [EDIT] made by 07.0
 structuralGZ  <- file.path(REF, "Culex-tarsalis_knwr_BASEFEATURES_CtarK1.gff3.gz")          # [EDIT]
-notesGTF      <- file.path(REF, "basefeatures_updated_high_confidence.with_notes.gtf")      # [EDIT] optional
+notesGTF      <- "/projects/c832500103@colostate.edu/culex_backup/Known_Genes_Original_14720_results/basefeatures_realgenes.annotated.mosquito_rescue.v3_confidence.gtf"   # [CHANGED] v4 names; same coords as the 14,713 MAKER genes (checked 2026-12-04)
 outBase       <- file.path(RUN, "07_Gviz")                                                   # [EDIT]
 
 targetPop <- "ZH"    # [EDIT] first site in the DiffBind file name (BF, MP, ZH)
@@ -389,13 +389,13 @@ if (file.exists(notesGTF)) {
   notesImported <- rtracklayer::import(notesGTF, format = "gtf")
   genesOnly     <- notesImported[notesImported$type == "gene"]
   geneLookup    <- as.data.frame(genesOnly)
-  if (!"note" %in% names(geneLookup)) geneLookup$note <- NA_character_
-  geneLookup    <- geneLookup[, intersect(c("seqnames", "start", "end", "gene_id", "ID", "Name", "note"),
+  for (cc in c("note", "annotation_confidence")) if (!cc %in% names(geneLookup)) geneLookup[[cc]] <- NA_character_   # [CHANGED] v4 confidence
+  geneLookup    <- geneLookup[, intersect(c("seqnames", "start", "end", "gene_id", "ID", "Name", "note", "annotation_confidence"),
                                           names(geneLookup))]
 } else {
   message("Notes GTF not found; titles will say 'function unknown': ", notesGTF)
   geneLookup <- data.frame(seqnames = character(), start = integer(), end = integer(),
-                           note = character())
+                           note = character(), annotation_confidence = character())
 }
 
 # Example search - replace "kinase" with your keyword/protein of interest
@@ -521,6 +521,7 @@ diffAnnotated$note <- geneLookup$note[
   match(paste(diffAnnotated$seqnames, diffAnnotated$gene_start, diffAnnotated$gene_end),
         paste(geneLookup$seqnames, geneLookup$start, geneLookup$end))
 ]
+diffAnnotated$confidence <- geneLookup$annotation_confidence[match(paste(diffAnnotated$seqnames, diffAnnotated$gene_start, diffAnnotated$gene_end), paste(geneLookup$seqnames, geneLookup$start, geneLookup$end))]   # [CHANGED] v4 annotation confidence
 
 diffAnnotated <- diffAnnotated[order(diffAnnotated$FDR, -abs(diffAnnotated$Fold)), ]
 names(diffAnnotated)[names(diffAnnotated) %in% c("ConcT", "ConcR")] <- paste0("Conc_", c(targetPop, refPop))   # [CHANGED] e.g. Conc_ZH, Conc_BF
@@ -563,11 +564,11 @@ nPlot <- min(topN, nrow(diffWithPeaks))
 for (i in seq_len(nPlot)) {
   hit <- diffWithPeaks[i, ]   # [CHANGED] starts at rank 1 (original plotted row 2)
 
-  note_i  <- if (is.na(hit$note)) "function unknown" else sub("\\s*\\[.*$", "", hit$note)
+  note_i  <- if (is.na(hit$note)) "function unknown" else paste0(substr(sub("\\s*\\[.*$", "", hit$note), 1, 45), "; ", hit$confidence)   # [CHANGED] name (max 45 chars); confidence
   title_i <- substr(paste0(hit$gene_ID, " (", note_i, ") - ", enrichedPop, "-enriched, ",
                            targetPop, " vs ", refPop, " ", markName, " ", dayName,
                            ", Fold=", round(hit$Fold, 2),
-                           ", FDR=", format(hit$FDR, digits = 2)), 1, 100)
+                           ", FDR=", format(hit$FDR, digits = 2)), 1, 150)   # [CHANGED] room for name + confidence
 
   from_i    <- max(1, min(hit$gene_start - promoterFlank, hit$site_start - siteFlank))   # [CHANGED] window = gene +/- 2 kb, widened to include the site + siteFlank
   to_i      <- max(hit$gene_end + promoterFlank, hit$site_end + siteFlank)
@@ -593,7 +594,7 @@ writeLines(c(paste("contrast:", contrastID), paste("FDR <=", fdrCut), paste("dir
              paste("topN:", topN), paste("coverage:", coverageMode), paste("DiffBind file:", diffFile),
              paste("coverage tracks:", paste(bwFiles, collapse = " ")),
              paste("peak tracks:", tgtSamp$Peaks, refSamp$Peaks),
-             paste("notes GTF used:", file.exists(notesGTF))),
+             paste("notes GTF used:", file.exists(notesGTF), notesGTF)),
            file.path(outDir, "run_settings.txt"))
 writeLines(capture.output(sessionInfo()), file.path(outDir, "sessionInfo.txt"))
 cat("\nDone. Output in", outDir, "\n")
