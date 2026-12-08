@@ -19,7 +19,7 @@
 # RUNS:    05.0_DiffBind_Contrasts.R <task number>   (same folder as this script)
 #          "Rscript 05.0_DiffBind_Contrasts.R list" prints which number is which.
 # NEEDS:   Step 3.1 pooled peaks (done 11/20), filtered BAMs (2.3.1), pooled inputs (2.4)
-# OUTPUT:  Round1_Round2_With_Duplicates/05_DiffBind_2026-11-24/{d1,d3}/  (NEW)
+# OUTPUT:  Round1_Round2_With_Duplicates/05_DiffBind_2026-12-08_group/{d1,d3}/  (NEW)
 #          (the output folder is OUT_BASE in 05.0_DiffBind_Contrasts.R, not set here)
 # ENV:     diffbind_env (R + DiffBind + edgeR)
 # RESOURCES per task: 1 CPU, 32 GB, 12 h

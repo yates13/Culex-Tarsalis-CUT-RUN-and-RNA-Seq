@@ -131,7 +131,7 @@ INPUT_DIR  <- file.path(RUN, "02_Cxt_Alignment/02.4_Cxt_BamMerged_with_replicate
 POOLED_PEAK_DIR <- file.path(RUN, "03_MACS2_Peaks_New_Peaks/03.1_MacsPeaks_with_replicate_count")   # [EDIT]
 # NOTE 2026-12-03: stale folder name. The per-replicate peaks are in 03.3_PerReplicate_Peaks_2026-11-27/<sample>/. Check the name and layout before PEAK_MODE = "per_replicate" is run (it has not been run).
 REP_PEAK_DIR    <- file.path(RUN, "03_MACS2_Peaks_New_Peaks/03.3_MacsPeaks_per_replicate")   # [EDIT]
-OUT_BASE   <- file.path(RUN, "05_DiffBind_2026-11-24")   # [EDIT] new dated name for a new run
+OUT_BASE   <- file.path(RUN, "05_DiffBind_2026-12-08_group")   # [EDIT] new dated name for a new run
 
 # ==============================================================================
 # PATHS: NAS (for later; commented out)
@@ -238,8 +238,8 @@ print(sheet[, c("SampleID", "Condition", "Replicate")])
 db   <- dba(sampleSheet = sheet)
 db   <- dba.count(db, summits = SUMMITS[[ct$mark]], bParallel = FALSE)
 db   <- dba.normalize(db)   # [FIXED] library-size normalization (DiffBind default)
-db   <- dba.contrast(db, design = "~Condition",
-                     contrast = c("Condition", ct$site1, ct$site2))
+db   <- dba.contrast(db, group1 = which(sheet$Condition == ct$site1), group2 = which(sheet$Condition == ct$site2), name1 = ct$site1, name2 = ct$site2, minMembers = 2,
+                     design = FALSE)   # [FIXED] group1/group2 call as in the first round (2026-12-08)
 db   <- dba.analyze(db, method = DBA_EDGER, bBlacklist = FALSE, bGreylist = FALSE)   # [FIXED] edgeR; no blacklist/greylist
 print(dba.show(db, bContrasts = TRUE))
 

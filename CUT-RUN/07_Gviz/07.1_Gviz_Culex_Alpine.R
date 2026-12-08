@@ -11,7 +11,7 @@
 #                 args: targetPop refPop mark day FDR direction topN  [mean|replicates]
 #          or, in gviz_env:  Rscript 07.1_Gviz_Culex_Alpine.R [same args]
 #
-# INPUT:   DiffBind results  05_DiffBind_2026-11-24/<d1|d3>/<TARGET>_<MARK>_<day>_vs_<REF>-OUT.csv
+# INPUT:   DiffBind results  05_DiffBind_2026-12-08_group/<d1|d3>/<TARGET>_<MARK>_<day>_vs_<REF>-OUT.csv
 #                            (all sites, th = 1; Fold > 0 = higher in TARGET)
 #          sample sheet      CUT-RUN/07_Gviz/CtarK1_Gviz_Meta_Alpine.csv (made by 07.0)
 #          structural GFF3   Cxt_reference/Culex-tarsalis_knwr_BASEFEATURES_CtarK1.gff3.gz
@@ -70,7 +70,7 @@ RUN  <- "/scratch/alpine/c832500103@colostate.edu/Cxt_Cut_Run_Pipeline/Round1_Ro
 REPO <- "/scratch/alpine/c832500103@colostate.edu/Cxt_Cut_Run_Pipeline/Culex-Tarsalis-CUT-RUN-and-RNA-Seq"   # [EDIT]
 REF  <- "/projects/c832500103@colostate.edu/Cxt_reference"                                                   # [EDIT]
 
-diffbindDir   <- file.path(RUN, "05_DiffBind_2026-11-24")                                    # [EDIT] DiffBind results (d1/, d3/)
+diffbindDir   <- file.path(RUN, "05_DiffBind_2026-12-08_group")                                    # [EDIT] DiffBind results (d1/, d3/)
 metaFile      <- file.path(REPO, "CUT-RUN/07_Gviz/CtarK1_Gviz_Meta_Alpine.csv")             # [EDIT] made by 07.0
 structuralGZ  <- file.path(REF, "Culex-tarsalis_knwr_BASEFEATURES_CtarK1.gff3.gz")          # [EDIT]
 notesGTF      <- "/projects/c832500103@colostate.edu/culex_backup/Known_Genes_Original_14720_results/basefeatures_realgenes.annotated.mosquito_rescue.v3_confidence.gtf"   # [CHANGED] v4 names; same coords as the 14,713 MAKER genes (checked 2026-12-04)
@@ -105,7 +105,7 @@ if (!direction %in% c("up", "down") || is.na(fdrCut) || is.na(topN) || !coverage
 
 # ---- output folder: NEW every run, never overwritten -------------------------
 contrastID <- paste0(targetPop, "_", markName, "_", tolower(dayName), "_vs_", refPop)
-outDir <- file.path(outBase, paste0(contrastID, "_FDR_", fdrCut, "_", direction, "_", coverageMode, "_",
+outDir <- file.path(outBase, paste0(contrastID, "_groupcall_FDR_", fdrCut, "_", direction, "_", coverageMode, "_",
                                     format(Sys.time(), "%Y%m%d_%H%M%S")))
 if (dir.exists(outDir)) stop("Output folder already exists; nothing overwritten: ", outDir)
 dir.create(outDir, recursive = TRUE)

@@ -17,7 +17,7 @@
 #
 # RUNS:    06.1_getGeneDistances_Culex_Alpine.R (same folder as this script)
 # NEEDS:   Step 6.0 (CtarK1_MAKER_genes.gtf) and Step 5.0 (DiffBind CSVs)
-# OUTPUT:  Round1_Round2_With_Duplicates/06_Gene_Distances_2026-11-24/  (NEW)
+# OUTPUT:  Round1_Round2_With_Duplicates/06_Gene_Distances_2026-12-08_group/  (NEW)
 #          contrasts whose output already exists are skipped, not overwritten
 # ENV:     diffbind_env (R; readr is used if installed, base R otherwise)
 # NOTES:   Run "mkdir -p logs" in the folder you submit from.

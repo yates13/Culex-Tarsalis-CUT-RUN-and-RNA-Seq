@@ -12,8 +12,8 @@
 # INPUT:   GTF   = CtarK1_MAKER_genes.gtf (Step 6.0): the 14,713 MAKER genes used for
 #                  the TSS figures, gene_id "gene<N>"
 #          PEAKS = DiffBind results (Step 5.0), th = 1 (all sites), one CSV per contrast:
-#                  05_DiffBind_2026-11-24/d1/<SITE>_<MARK>_d1_vs_<SITE>-OUT.csv (and d3/)
-# OUTPUT:  06_Gene_Distances_2026-11-24/ (NEW folder) in the run folder:
+#                  05_DiffBind_2026-12-08_group/d1/<SITE>_<MARK>_d1_vs_<SITE>-OUT.csv (and d3/)
+# OUTPUT:  06_Gene_Distances_2026-12-08_group/ (NEW folder) in the run folder:
 #            <run>_<day>_vs_<contrast>_FDR_<fdr>_<gtfTag>_DistanceDF.csv / .RDS
 #            e.g. ZH_AC_d1_vs_BF_FDR_0.1_CtarK1_MAKER_genes_DistanceDF.csv
 #          A contrast whose CSV already exists is SKIPPED (nothing is overwritten).
@@ -442,8 +442,8 @@ getGeneDistances = function(gtfFile, diffPeakFile, topN = -1, verbose = FALSE,
 # =============================================================================
 PIPE    <- "/scratch/alpine/c832500103@colostate.edu/Cxt_Cut_Run_Pipeline"
 RUN     <- file.path(PIPE, "Round1_Round2_With_Duplicates")
-DIFF    <- file.path(RUN, "05_DiffBind_2026-11-24")          # Step 5.0 output (d1/, d3/)
-OUT_DIR <- file.path(RUN, "06_Gene_Distances_2026-11-24")    # NEW output folder
+DIFF    <- file.path(RUN, "05_DiffBind_2026-12-08_group")          # Step 5.0 output (d1/, d3/)
+OUT_DIR <- file.path(RUN, "06_Gene_Distances_2026-12-08_group")    # NEW output folder
 
 sharedGtfFile <- file.path(PIPE, "00_Cxt_Genome/Genome_gff/CtarK1_MAKER_genes.gtf")   # Step 6.0
 gtfTag <- tools::file_path_sans_ext(basename(sharedGtfFile))

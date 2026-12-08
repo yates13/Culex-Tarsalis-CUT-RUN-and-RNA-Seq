@@ -2,7 +2,7 @@
 # STEP 6.2 (ALPINE): add v4 gene names to the Step 6.1 gene-distance tables
 #
 # USAGE:   sbatch 06.2_Add_Gene_Names.sh   or, in diffbind_env:  Rscript 06.2_Add_Gene_Names_Alpine.R
-# INPUT:   06_Gene_Distances_2026-11-24/*_DistanceDF.csv  (Step 6.1 output; read only, never changed)
+# INPUT:   06_Gene_Distances_2026-12-08_group/*_DistanceDF.csv  (Step 6.1 output; read only, never changed)
 #          gene_table.v3_confidence_with_Accession.csv    (Known_Genes_Original_14720 v4, /projects backup)
 # OUTPUT:  06.2_Gene_Names_2026-12-04/  (NEW folder; stops if it exists, nothing overwritten)
 #            <input name>.named.csv   same rows and columns as the input, plus 5 columns after "Gene Name":
@@ -19,8 +19,8 @@
 # ENV:     diffbind_env (base R only)
 ################################################################################
 RUN      <- "/scratch/alpine/c832500103@colostate.edu/Cxt_Cut_Run_Pipeline/Round1_Round2_With_Duplicates"   # [EDIT]
-IN_DIR   <- file.path(RUN, "06_Gene_Distances_2026-11-24")                                                   # [EDIT] Step 6.1 output
-OUT_DIR  <- file.path(RUN, "06.2_Gene_Names_2026-12-04")                                                     # [EDIT] NEW folder
+IN_DIR   <- file.path(RUN, "06_Gene_Distances_2026-12-08_group")                                                   # [EDIT] Step 6.1 output
+OUT_DIR  <- file.path(RUN, "06.2_Gene_Names_2026-12-08_group")                                                     # [EDIT] NEW folder
 GENE_TAB <- "/projects/c832500103@colostate.edu/culex_backup/Known_Genes_Original_14720_results/gene_table.v3_confidence_with_Accession.csv"   # [EDIT]
 # ---- gene table (read.csv: names can contain commas, so never split on ",") ----
 gt <- read.csv(GENE_TAB, stringsAsFactors = FALSE, check.names = FALSE, na.strings = c("NA", ""))

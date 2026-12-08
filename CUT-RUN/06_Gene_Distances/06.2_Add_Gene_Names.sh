@@ -15,7 +15,7 @@
 # STEP 6.2: add v4 gene names to the Step 6.1 gene-distance tables (one job)
 #
 # RUNS:    06.2_Add_Gene_Names_Alpine.R (same folder as this script)
-# NEEDS:   Step 6.1 (06_Gene_Distances_2026-11-24/) and the Known_Genes v4 gene table (/projects backup)
+# NEEDS:   Step 6.1 (06_Gene_Distances_2026-12-08_group/) and the Known_Genes v4 gene table (/projects backup)
 # OUTPUT:  Round1_Round2_With_Duplicates/06.2_Gene_Names_2026-12-04/  (NEW; stops if it exists)
 # ENV:     diffbind_env (base R only)
 # NOTES:   Run "mkdir -p logs" in the folder you submit from.
