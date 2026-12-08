@@ -4,7 +4,7 @@
 # USAGE:   sbatch 06.2_Add_Gene_Names.sh   or, in diffbind_env:  Rscript 06.2_Add_Gene_Names_Alpine.R
 # INPUT:   06_Gene_Distances_2026-12-08_group/*_DistanceDF.csv  (Step 6.1 output; read only, never changed)
 #          gene_table.v3_confidence_with_Accession.csv    (Known_Genes_Original_14720 v4, /projects backup)
-# OUTPUT:  06.2_Gene_Names_2026-12-04/  (NEW folder; stops if it exists, nothing overwritten)
+# OUTPUT:  06.2_Gene_Names_2026-12-08_group/  (NEW folder; stops if it exists, nothing overwritten)
 #            <input name>.named.csv   same rows and columns as the input, plus 5 columns after "Gene Name":
 #                                     Gene Function, Annotation Confidence, Annotation Source,
 #                                     Annotation Species, Annotation Accession
