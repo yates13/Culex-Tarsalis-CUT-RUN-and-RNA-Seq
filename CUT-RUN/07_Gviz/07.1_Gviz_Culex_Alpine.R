@@ -100,7 +100,7 @@ if (length(args) >= 6) direction <- args[6]
 if (length(args) >= 7) topN      <- as.integer(args[7])
 if (length(args) >= 8) coverageMode <- args[8]
 if (!direction %in% c("up", "down") || is.na(fdrCut) || is.na(topN) || !coverageMode %in% c("mean", "replicates")) {
-  stop("Bad settings: direction must be up/down, FDR and topN numeric")
+  stop("Bad settings: direction must be up/down, FDR and topN numeric, coverage mode mean or replicates")
 }
 
 # ---- output folder: NEW every run, never overwritten -------------------------
@@ -567,7 +567,7 @@ for (i in seq_len(nPlot)) {
   note_i  <- if (is.na(hit$note)) "function unknown" else paste0(sub("\\s*\\[.*$", "", hit$note), "; ", hit$confidence)   # [CHANGED] full name; confidence (title is 2 lines)
   title_i <- substr(paste0(hit$gene_ID, " (", note_i, ")\n", enrichedPop, "-enriched, ",
                            targetPop, " vs ", refPop, " ", markName, " ", dayName,
-                           ", Fold=", round(hit$Fold, 2),
+                           ", log2FC=", round(hit$Fold, 2),
                            ", FDR=", format(hit$FDR, digits = 2)), 1, 200)   # [CHANGED] line 1 = gene + name, line 2 = contrast
 
   from_i    <- max(1, min(hit$gene_start - promoterFlank, hit$site_start - siteFlank))   # [CHANGED] window = gene +/- 2 kb, widened to include the site + siteFlank
