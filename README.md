@@ -28,7 +28,7 @@ After replicates are merged (Step 2.4) the name becomes `<TREATMENT>-<TARGET>-<D
 
 ## Pipeline
 
-Run the steps in order. Each folder has its own scripts, numbered in run order.
+Run the steps in order. Each folder has its own scripts, numbered in run order. The full order, with the QC steps and what `Rebuild_From_Step2.3.1.sh` covers, is in [`CUT-RUN/RUN_ORDER.md`](CUT-RUN/RUN_ORDER.md).
 
 | Step | Folder | What it does | Status |
 |------|--------|--------------|--------|
@@ -36,6 +36,9 @@ Run the steps in order. Each folder has its own scripts, numbered in run order.
 | 2 | [`CUT-RUN/02_Cxt_Alignment`](CUT-RUN/02_Cxt_Alignment) | HISAT2 index and alignment, alignment QC, BAM conversion, replicate merging | Scripts updated |
 | 3 | [`CUT-RUN/03_MACS2_Peaks_New_Peaks`](CUT-RUN/03_MACS2_Peaks_New_Peaks) | Peak calling with MACS2 | `03.1` updated |
 | 4 | [`CUT-RUN/04_Deeptools`](CUT-RUN/04_Deeptools) | bigWigs, signal matrices, heatmaps and profiles with deepTools | All scripts updated, including the representative-replicate plots and heatmaps |
+| 5 | [`CUT-RUN/05_DiffBind`](CUT-RUN/05_DiffBind) | Differential binding with DiffBind (edgeR, group1/group2 contrasts) for 24 contrasts, summaries and PCA | Updated 2026-12-08 |
+| 6 | [`CUT-RUN/06_Gene_Distances`](CUT-RUN/06_Gene_Distances) | Significant sites paired with MAKER genes within 2 kb, plus gene names | Updated 2026-12-08 |
+| 7 | [`CUT-RUN/07_Gviz`](CUT-RUN/07_Gviz) | Genome-track figures of example genes with Gviz | Updated 2026-12-08 |
 
 To view tracks in IGV, see [`IGV_ChIP-Seq_Instructions.pdf`](CUT-RUN/IGV_ChIP-Seq_Instructions.pdf).
 
@@ -420,7 +423,7 @@ Raw sequencing reads are not included in this repository. The raw FASTQs, named 
 
 ## TODO
 
-- [ ] Add the R scripts (including `Gvis_Function`) to the repo and document how to run them
+- [x] Add the R scripts (including `Gvis_Function`) to the repo and document how to run them
 - [ ] Rebuild the lost conda environments (`fastp_env`, `macs2_env`, `deeptools_kernel_v2`) in `/projects` from the specs in [Alpine_Conda_Envs](https://github.com/yates13/Alpine_Conda_Envs) and confirm they work with `bash scripts/verify_envs.sh`
 - [x] Switch Steps 3 and 4.0 to same-day input controls (November 2026)
 - [x] Finish updating the scripts through Step 4, including the representative-replicate scripts
