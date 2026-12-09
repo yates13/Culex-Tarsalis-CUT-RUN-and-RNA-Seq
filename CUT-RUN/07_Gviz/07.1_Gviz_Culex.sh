@@ -24,6 +24,8 @@
 #          sbatch 07.1_Gviz_Culex.sh ZH BF SR D1 0.1 up 5    # targetPop refPop mark day FDR direction topN
 #          8th argument (optional): coverage mode, mean (default) or replicates (one track per replicate), e.g.
 #          sbatch 07.1_Gviz_Culex.sh ZH BF SR D1 0.1 up 17 mean
+#          9th argument (optional): gene IDs to plot, comma-separated; each must be a candidate in that contrast and direction:
+#          sbatch 07.1_Gviz_Culex.sh ZH BF SR D1 0.1 up 5 mean gene14154,gene4767
 # TIME:    --time=00:30:00 is the default above; the 17-plot runs were submitted with sbatch --time=01:00:00 ...
 # ENV:     gviz_env
 ################################################################################

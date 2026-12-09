@@ -67,8 +67,8 @@ write.table(s, out_tsv, sep = "\t", quote = FALSE, row.names = FALSE)
 print(s[, c("contrast", "sites", "sig", "higher_site1", "higher_site2", "pct_sig")], row.names = FALSE)
 
 long <- rbind(
-  data.frame(s[, c("comparison", "mark", "day")], direction = "Higher in first group",  n =  s$higher_site1),
-  data.frame(s[, c("comparison", "mark", "day")], direction = "Higher in second group", n = -s$higher_site2))
+  data.frame(s[, c("comparison", "mark", "day")], direction = "Higher in experimental group",  n =  s$higher_site1),
+  data.frame(s[, c("comparison", "mark", "day")], direction = "Higher in control group", n = -s$higher_site2))
 long$comparison <- factor(long$comparison, levels = c("ZH vs BF", "MP vs BF", "BF vs SF", "ZH vs MP"))   # [EDIT] figure order of the pairs
 long$mark <- factor(long$mark, levels = c("AC", "ME", "SR"),   # [EDIT] mark order
                     labels = c("H3K27ac (AC)", "H3K9me3 (ME)", "SREBP (SR)"))   # [EDIT] mark titles
@@ -85,11 +85,11 @@ p <- ggplot(long, aes(x = comparison, y = n, fill = direction)) +
                      breaks = c(-10000, -1000, -100, -10, 0, 10, 100, 1000, 10000), expand = expansion(mult = 0.12),   # [EDIT] y-axis ticks
                      labels = function(b) format(abs(b), big.mark = ",", scientific = FALSE, trim = TRUE)) +
   facet_grid(day ~ mark) +
-  scale_fill_manual(values = c("Higher in first group" = "#3B6FB6", "Higher in second group" = "#A8A8A8")) +   # [EDIT] colours
+  scale_fill_manual(values = c("Higher in experimental group" = "#3B6FB6", "Higher in control group" = "#A8A8A8")) +   # [EDIT] colours
   labs(x = NULL, fill = NULL,
        y = sprintf("Differential sites, FDR <= %s (pseudo-log scale)", FDR_CUT),
        title = "DiffBind (edgeR) differential sites per contrast",   # [EDIT] title
-       subtitle = "Up = higher in the first group of the pair; down = higher in the second") +
+       subtitle = "Up = higher in the experimental group (first of the pair); down = higher in the control group (second). For ZH vs MP, MP is the reference") +
   theme_bw(base_size = 10) +
   theme(legend.position = "bottom", axis.text.x = element_text(angle = 30, hjust = 1))
 

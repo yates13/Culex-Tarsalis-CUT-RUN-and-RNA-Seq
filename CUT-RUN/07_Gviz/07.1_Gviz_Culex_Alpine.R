@@ -8,7 +8,7 @@
 #
 # USAGE:   sbatch 07.1_Gviz_Culex.sh                            (USER SETTINGS below)
 #          sbatch 07.1_Gviz_Culex.sh ZH BF SR D1 0.1 up 5        (override on the command line)
-#                 args: targetPop refPop mark day FDR direction topN  [mean|replicates]
+#                 args: targetPop refPop mark day FDR direction topN  [mean|replicates] [gene IDs, comma-separated]
 #          or, in gviz_env:  Rscript 07.1_Gviz_Culex_Alpine.R [same args]
 #
 # INPUT:   DiffBind results  05_DiffBind_2026-12-08_group/<d1|d3>/<TARGET>_<MARK>_<day>_vs_<REF>-OUT.csv
@@ -33,14 +33,14 @@
 #          chosen direction) overlaps its TSS +/- 2 kb (as Fig. 3B) AND that site
 #          lies inside a pooled peak of the site where it is higher.
 #
-# CAVEAT (2026-11-27): significant sites are mostly peaks called in only one group
-#          (peak-origin bias, Lun & Smyth 2014); a group-blind peak set is planned.
-#          Figures from these DiffBind results are for checking, not final.
+# CAVEAT: significant sites are mostly peaks called in only one group
+#          (peak-origin bias, Lun & Smyth 2014); per-group peaks were kept (decided 2026-12-08).
+#          Every candidate is a peak in the higher group by construction, so the figures illustrate sites; they do not confirm them.
 # HOW CANDIDATES AND TRACKS ARE BUILT (audited 2026-12-03):
 #   - candidate = a significant site (chosen direction) overlapping a gene's TSS +/- 2 kb (strand-aware, promoters())
 #     that also lies inside the pooled peak set of the group where it is higher. So every example is, by
 #     construction, a site that is a peak in the higher group (the peak-origin bias above).
-#   - ranked by FDR, then |Fold|; one row per gene (its best site); excludeGenes = the 3 artifact-TSS genes.
+#   - ranked by FDR, then |Fold|; one row per site, then one row per gene (its best site); excludeGenes = the 3 artifact-TSS genes.
 #   - coverage = input-subtracted BPM bigWig of each replicate, averaged over 50 bp bins; "mean" = mean of the
 #     per-replicate tracks (not a pooled bigWig); one y-axis is shared by all coverage tracks of a plot.
 #   - gene titles = v4 name (first 45 chars); confidence. The 1,956 unlabeled genes read "function unknown".
@@ -551,6 +551,7 @@ print(head(diffWithPeaks[, c("gene_ID", "seqnames", "gene_start", "gene_end", "F
 # ---- 5/6/7. Render the top candidates to PDF + PNG ---------------------------
 # Option B (specific gene): diffWithPeaks <- diffWithPeaks[diffWithPeaks$gene_ID == "gene10137", ]
 # Option C (keyword):       diffWithPeaks <- diffWithPeaks[grepl("kinase", diffWithPeaks$note, ignore.case = TRUE), ]
+if (length(args) >= 9) { wantGenes <- strsplit(args[9], ",")[[1]]; miss <- setdiff(wantGenes, diffWithPeaks$gene_ID); if (length(miss)) cat("Not candidates in this contrast/direction, not plotted:", miss, "\n"); diffWithPeaks <- diffWithPeaks[match(intersect(wantGenes, diffWithPeaks$gene_ID), diffWithPeaks$gene_ID), ]; topN <- nrow(diffWithPeaks) }   # [CHANGED 2026-12-09] optional 9th argument: plot only these gene IDs (comma-separated)
 savePlot <- function(filename, width = 10, height = 6, dpi = 300, plotExpr) {               # [CHANGED] PDF + PNG, never overwrite
   for (ext in c("pdf", "png")) {
     f <- paste0(filename, ".", ext)
