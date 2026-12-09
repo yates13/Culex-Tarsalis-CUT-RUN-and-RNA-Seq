@@ -85,11 +85,11 @@ p <- ggplot(long, aes(x = comparison, y = n, fill = direction)) +
                      breaks = c(-10000, -1000, -100, -10, 0, 10, 100, 1000, 10000), expand = expansion(mult = 0.12),   # [EDIT] y-axis ticks
                      labels = function(b) format(abs(b), big.mark = ",", scientific = FALSE, trim = TRUE)) +
   facet_grid(day ~ mark) +
-  scale_fill_manual(values = c("Higher in experimental group" = "#3B6FB6", "Higher in control group" = "#A8A8A8")) +   # [EDIT] colours
+  scale_fill_manual(values = c("Higher in experimental group" = "#3B6FB6", "Higher in control group" = "#A8A8A8"), breaks = c("Higher in experimental group", "Higher in control group")) +   # [EDIT] colours
   labs(x = NULL, fill = NULL,
        y = sprintf("Differential sites, FDR <= %s (pseudo-log scale)", FDR_CUT),
        title = "DiffBind (edgeR) differential sites per contrast",   # [EDIT] title
-       subtitle = "Up = higher in the experimental group (first of the pair); down = higher in the control group (second). For ZH vs MP, MP is the reference") +
+       subtitle = "Up = higher in the experimental group (first of the pair); down = higher in the control group (second).\nFor ZH vs MP, MP is the reference") +
   theme_bw(base_size = 10) +
   theme(legend.position = "bottom", axis.text.x = element_text(angle = 30, hjust = 1))
 
