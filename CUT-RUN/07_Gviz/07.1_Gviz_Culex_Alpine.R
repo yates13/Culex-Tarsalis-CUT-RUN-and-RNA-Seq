@@ -540,6 +540,7 @@ diffAnnotated$hasPeak <- suppressWarnings(overlapsAny(
 
 diffWithPeaks <- diffAnnotated[diffAnnotated$hasPeak & !(diffAnnotated$gene_ID %in% excludeGenes), ]
 diffWithPeaks <- diffWithPeaks[order(diffWithPeaks$FDR, -abs(diffWithPeaks$Fold)), ]
+diffWithPeaks <- diffWithPeaks[!duplicated(paste(diffWithPeaks$seqnames, diffWithPeaks$site_start, diffWithPeaks$site_end)), ]   # [CHANGED 2026-12-09] one row per site (its best-ranked gene), so no site is plotted twice
 diffWithPeaks <- diffWithPeaks[!duplicated(diffWithPeaks$gene_ID), ]                       # [CHANGED] one row per gene (its best site)
 
 cat("Candidate genes (site in a", enrichedPop, "peak):", nrow(diffWithPeaks), "\n")
