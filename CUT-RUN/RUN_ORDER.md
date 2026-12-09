@@ -50,6 +50,7 @@ Genome CtarK1 (14,713 MAKER genes); reads filtered to MAPQ >= 10, proper pairs, 
 | | `06.2_Add_Gene_Names.sh` | `sbatch --dependency=afterok:<6.1>` | folder with `logs/` | 6.1 |
 | **7** | `07_Gviz/07.0_Make_Gviz_Meta.sh` | `bash` (once) | anywhere | 2.3.1, 3.1, 4.0, REP_MAP |
 | | `07.1_Gviz_Culex.sh <target> <ref> <mark> <day> <FDR> <up/down> <topN> [mean/replicates]` | `sbatch` (`--time=01:00:00` for many plots) | `$P/07_Gviz` | 5.0, 7.0 |
+| | `07.2_Gviz_All_Contrasts_array.sh [FDR] [topN] [mean/replicates]` (top genes of all 24 contrasts, both directions) | `sbatch`, array 0-47 | `$P/07_Gviz` | 5.0, 7.0, one earlier 7.1 run (builds `reference/`) |
 
 ## What `Rebuild_From_Step2.3.1.sh` chains
 Run with `bash` on a login node. It submits, each step waiting for the one before (`afterok`):

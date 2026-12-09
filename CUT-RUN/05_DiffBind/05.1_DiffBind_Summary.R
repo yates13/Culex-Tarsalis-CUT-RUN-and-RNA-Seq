@@ -2,8 +2,8 @@
 # STEP 5.1: Summarize the DiffBind contrasts (table + figure)
 #
 # Usage:   Rscript 05.1_DiffBind_Summary.R <DiffBind output folder> [FDR cutoff, default 0.1] [output folder, default = input folder]
-#          e.g. D=.../05_DiffBind_2026-11-24; S=$D/summary_24contrasts_2026-11-25
-#               mkdir $S && Rscript 05.1_DiffBind_Summary.R $D 0.1 $S && Rscript 05.1_DiffBind_Summary.R $D 0.3 $S
+#          e.g. D=.../05_DiffBind_2026-12-08_group (final run: one output folder per cutoff)
+#               for f in 0.1 0.3; do mkdir $D/summary_FDR$f && Rscript 05.1_DiffBind_Summary.R $D $f $D/summary_FDR$f; done
 #
 # Reads:   <folder>/d1/*-OUT.csv and <folder>/d3/*-OUT.csv (Step 5.0 output, th = 1)
 #          File names must look like <SITE1>_<MARK>_<day>_vs_<SITE2>-OUT.csv

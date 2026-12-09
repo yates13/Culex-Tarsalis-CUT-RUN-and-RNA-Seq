@@ -18,7 +18,7 @@
 #                            (MAKER genes, ID=gene<N>; same IDs/coords as CtarK1_MAKER_genes.gtf)
 #          notes GTF         basefeatures_realgenes.annotated.mosquito_rescue.v3_confidence.gtf (v4 gene names; /projects backup)
 #                            (matched by coordinates; title = name; confidence. Unlabeled genes say "function unknown")
-# OUTPUT:  <run>/07_Gviz/<TARGET>_<MARK>_<day>_vs_<REF>_FDR_<fdr>_<direction>_<timestamp>/   (NEW folder)
+# OUTPUT:  <run>/07_Gviz/<TARGET>_<MARK>_<day>_vs_<REF>_groupcall_FDR_<fdr>_<direction>_<mean|replicates>_<timestamp>/   (NEW folder)
 #            NN_<gene>.pdf / .png   one genome-track figure per candidate gene (topN)
 #            candidates.csv         all candidate genes, ranked (FDR, then |Fold|)
 #            run_settings.txt, sessionInfo.txt

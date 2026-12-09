@@ -18,7 +18,7 @@
 # RUNS:    07.1_Gviz_Culex_Alpine.R (same folder as this script)
 # NEEDS:   Step 7.0 (CtarK1_Gviz_Meta_Alpine.csv), Step 5.0 (DiffBind CSVs),
 #          Step 4 bigWigs, Step 3.1 pooled peaks
-# OUTPUT:  Round1_Round2_With_Duplicates/07_Gviz/<contrast>_FDR_<fdr>_<direction>_<timestamp>/  (NEW)
+# OUTPUT:  Round1_Round2_With_Duplicates/07_Gviz/<contrast>_groupcall_FDR_<fdr>_<direction>_<mean|replicates>_<timestamp>/  (NEW)
 # USAGE:   mkdir -p logs   (in the folder you submit from, e.g. $RUN/07_Gviz)
 #          sbatch 07.1_Gviz_Culex.sh                        # USER SETTINGS in the R script
 #          sbatch 07.1_Gviz_Culex.sh ZH BF SR D1 0.1 up 5    # targetPop refPop mark day FDR direction topN
