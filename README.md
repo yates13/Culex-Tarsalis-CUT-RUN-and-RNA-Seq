@@ -432,6 +432,7 @@ Raw sequencing reads are not included in this repository. The raw FASTQs, named 
 - [x] Document the `Cxt_Genome` path in `02.1` (it follows where the genome is saved)
 - [x] Move the conda environment specs to Alpine_Conda_Envs
 - [x] Confirm which environment the Step 2 scripts use (`hisat2_env_fixed`; `rnaPseudo_clean2` has no HISAT2, samtools or MultiQC)
-- [ ] Add the `multiqc_env` and `hisat2_env_fixed` specs, and the `Config_heavy.pl` fix, to Alpine_Conda_Envs
-- [x] Back up pipeline results and raw reads off scratch
+- [ ] Add the `multiqc_env` and `hisat2_env_fixed` specs to Alpine_Conda_Envs (the `Config_heavy.pl` `@` fix stays a documented manual step: `CUT-RUN/GOTCHAS.md`, `CUT-RUN/RERUN_2026-11.md`)
+- [ ] Back up pipeline results and raw reads off scratch (earlier results are backed up; the final Dec 8–9, 2026 outputs of Steps 5–7 are not yet; scratch purge about Feb 18, 2027)
 - [x] Use one `--mail-user` address across all scripts
+- [ ] Delete superseded outputs on scratch, then rename the dated output folders (e.g. `05_DiffBind_2026-12-08_group`) and update the scripts that read them, in one commit
