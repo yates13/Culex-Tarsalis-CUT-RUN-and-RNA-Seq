@@ -33,8 +33,8 @@ Run the steps in order. Each folder has its own scripts, numbered in run order. 
 | Step | Folder | What it does | Status |
 |------|--------|--------------|--------|
 | 1 | [`CUT-RUN/01_Cxt_FastP`](CUT-RUN/01_Cxt_FastP) | Read trimming with fastp, sample renaming, MultiQC summary of the fastp reports | Scripts updated |
-| 2 | [`CUT-RUN/02_Cxt_Alignment`](CUT-RUN/02_Cxt_Alignment) | HISAT2 index and alignment, alignment QC, BAM conversion, replicate merging | Scripts updated |
-| 3 | [`CUT-RUN/03_MACS2_Peaks_New_Peaks`](CUT-RUN/03_MACS2_Peaks_New_Peaks) | Peak calling with MACS2 | `03.1` updated |
+| 2 | [`CUT-RUN/02_Cxt_Alignment`](CUT-RUN/02_Cxt_Alignment) | HISAT2 index and alignment, alignment QC, BAM conversion, read filtering (MAPQ >= 10, proper pairs), replicate merging | Scripts updated |
+| 3 | [`CUT-RUN/03_MACS2_Peaks_New_Peaks`](CUT-RUN/03_MACS2_Peaks_New_Peaks) | Peak calling with MACS2 | Scripts updated, including per-replicate peaks and their reproducibility (3.3, 3.4) |
 | 4 | [`CUT-RUN/04_Deeptools`](CUT-RUN/04_Deeptools) | bigWigs, signal matrices, heatmaps and profiles with deepTools | All scripts updated, including the representative-replicate plots and heatmaps |
 | 5 | [`CUT-RUN/05_DiffBind`](CUT-RUN/05_DiffBind) | Differential binding with DiffBind (edgeR, group1/group2 contrasts) for 24 contrasts, summaries and PCA | Updated 2026-12-08 |
 | 6 | [`CUT-RUN/06_Gene_Distances`](CUT-RUN/06_Gene_Distances) | Significant sites paired with MAKER genes within 2 kb, plus gene names | Updated 2026-12-08 |
@@ -83,7 +83,7 @@ conda activate ${PROJ}/conda_envs/<env_name>
 Files in `/scratch/alpine` are removed 90 days after they are created, and scratch is not backed up. Conda environments and pipeline outputs on scratch can disappear. To protect your work:
 
 - Scripts live in this repo. The conda environment files live in [Alpine_Conda_Envs](https://github.com/yates13/Alpine_Conda_Envs).
-- Build conda environments (and Miniconda) in `/projects`, which is backed up, not in scratch.
+- Build conda environments (and Miniforge) in `/projects`, which is backed up, not in scratch.
 - Copy the results you cannot regenerate off scratch: peak calls, matrices, merged BAMs and bigWigs. Keep a second copy of the raw reads somewhere other than scratch.
 - Intermediate files (trimmed FASTQs, SAMs, individual BAMs) can be regenerated from the raw reads and these scripts.
 
@@ -127,18 +127,22 @@ Run `mkdir -p logs` before submitting.
 
 ### Where to run each script
 
-With `P` set to the pipeline output folder (`.../Round1_Round2_With_Duplicates`):
+With `P` set to the pipeline output folder (`.../Round1_Round2_With_Duplicates`), submit each script from its own folder in the repo clone unless the table says otherwise (full order: [`CUT-RUN/RUN_ORDER.md`](CUT-RUN/RUN_ORDER.md)):
 
 | Scripts | Submit from |
 |---------|-------------|
 | `01.0.1`, `01.0.2` (run with `bash`, not `sbatch`) | anywhere; they `cd` to the raw folder themselves, and 01.0.2 writes its logs to `00_Merged_Raw/logs` |
-| QC scripts (`0*_QC_*.sh`, see Quality control) | the folder of the step they check, for example `$P/02_Cxt_Alignment` for `02.3.5_QC_align.sh` |
-| `01.1_fastp_Cxt.sh`, `01.2_multiqc_fastp.sh` | `$P/01_Cxt_FastP` |
-| `02.2`, `02.2.5` (`MultiQC.sh`), `02.3`, `02.4` | `$P/02_Cxt_Alignment` |
-| `03.1_New_flags_Macs2_PeakCalling_with_replicate_count.sh` | `$P/03_MACS2_Peaks_New_Peaks` |
-| `04.0`, `04.1`, `04.1.2`, `04.2_BF/MP/SF/ZH_...`, `04.3_HeatMap_Individual_Bams_By_Treatment_updated.sh` | `$P/04_Deeptools` (it needs `bw_chunks/` and writes `matrix_*.gz` and `region_*.bed` there) |
-| `04.2_All_Marks_By_Day_Profile_HardCoded_Yaxis.sh` | `$P/04_Deeptools/04.2_Representative_Replicates` |
-| `04.3_Heat_Maps.sh` | `$P/04_Deeptools/04.3_Representative_Replicates_heat_maps` |
+| QC scripts (`0*_QC_*.sh`, see Quality control) | their folder in the repo (they write to `$P/QC/` by full path) |
+| `01.1_fastp_Cxt.sh`, `01.2_multiqc_fastp.sh` | their folder in the repo |
+| `01.1_fix_sample_names.sh` (run with `bash`) | the fastp output folder, `$P/01_Cxt_FastP/01.1_Cxt_fastp_out` (it renames the files in the current folder) |
+| `02.2`, `02.2.5` (`MultiQC.sh`), `02.3`, `02.3.1`, `02.4` | their folder in the repo; build `FastqTrimmed.txt` in `$P/02_Cxt_Alignment` (see `HOW_TO_MAKE_FASTQTRIMMED_FILE`), where 02.2 and the QC scripts read it |
+| `02.1_runBuildCtark1Genome_alpine.sh` | the folder that contains `Cxt_Genome/` (it uses relative paths) |
+| `03.1_New_flags_Macs2_PeakCalling_with_replicate_count.sh` | its folder in the repo (also `03.3`; `03.4` runs with `bash` on a compute node) |
+| `04.0.7`, `04.1`, `04.1.2` | `$P/04_Deeptools` (they write `bw_chunks/`, `matrix_*.gz` and `region_*.bed` relative to the folder they run from) |
+| `04.0`, `04.0.4`, `04.2_BF/MP/SF/ZH_...`, `04.3_HeatMap_Individual_Bams_By_Treatment_updated.sh` | their folder in the repo (full paths inside) |
+| `04.2_All_Marks_By_Day_Profile_HardCoded_Yaxis.sh` | its subfolder in the repo, `04_Deeptools/04.2_Representative_Replicates` |
+| `04.3_Heat_Maps.sh` | its subfolder in the repo, `04_Deeptools/04.3_Representative_Replicates_heat_maps` |
+| Steps 5-7 (`05.0`, `06.1`, `06.2`, `07.1`, `07.2`) | their folder in the repo; `05.1` and the PCA scripts run with `Rscript` from anywhere |
 
 ## Quality control
 
@@ -152,8 +156,10 @@ Each step has a QC script that runs after it. All of them load `CUT-RUN/QC/qc_li
 | `01_Cxt_FastP/01.0.3_QC_raw.sh` | 0.2 (checksums) and the `FastqTrimmed.txt` list from Step 2 | 2 FASTQs per sample; no checksum failures (WARN: file with no `.md5`) | `bash` |
 | `01_Cxt_FastP/01.1.5_QC_fastp.sh` | 1 and 2 (trimming, renaming) | trimmed pair and fastp report for every sample (WARN: low read count) | `bash` |
 | `02_Cxt_Alignment/02.3.5_QC_align.sh` | 2.3 | HISAT2 log complete; BAM passes `samtools quickcheck` and is indexed (WARN: alignment rate below 20%) | `sbatch` |
+| `02_Cxt_Alignment/02.3.2_QC_filter.sh` | 2.3.1 | a filtered BAM and index per sample that passes `samtools quickcheck`, with reads kept (WARN: far fewer reads kept than others of its target) | `sbatch` |
 | `02_Cxt_Alignment/02.4.5_QC_merge.sh` | 2.4, before Step 3 | one merged BAM per condition; replicate tag matches the BAMs on disk; merged reads equal the sum of the replicates | `sbatch` |
 | `03_MACS2_Peaks_New_Peaks/03.2_QC_peaks.sh` | Step 3 | peaks for every condition; the control MACS2 recorded is from the same day (WARN: few peaks) | `bash` |
+| `04_Deeptools/04.0.4_QC_input_correlation.sh` | 2.3.1 | input BAMs correlated in 10 kb bins; flags an input that disagrees with the other two of its site and day | `sbatch` |
 | `04_Deeptools/04.0.5_QC_bigwig.sh` | 4.0 | one non-empty bigWig per treatment BAM; each used an input from the same day | `bash` |
 | `04_Deeptools/04.0.6_QC_tss.sh` | building `CtarK1_TSS.bed`, before 4.1 | TSS rows are 1 bp with a strand; every TSS contig is in the BAM header | `sbatch` |
 
@@ -241,7 +247,8 @@ The MultiQC report is written to `01.2_FastP_MultiQC/MultiQC_out/`.
 | `02.2_Cxt_AlignArray_Hisat.sh` | Aligns each trimmed read pair with HISAT2, one sample per array task. Writes `<sample>.sam` and `<sample>.hisat2.log` to `02.2_Cxt_HisatAligned_Cleaned/`. | `hisat2_env_fixed` |
 | `MultiQC.sh` (Step 2.2.5) | One MultiQC report covering the fastp and HISAT2 outputs. | `multiqc_env` |
 | `02.3_runBam_array.sh` | Converts each SAM to a sorted, indexed BAM with samtools, one sample per array task. Safe to resubmit: finished samples are skipped. | `hisat2_env_fixed` |
-| `02.4_BamMerge_With_replicate_counts_array.sh` | Merges the replicate BAMs of each condition, one condition per array task. | `hisat2_env_fixed` |
+| `02.3.1_Filter_Bams_array.sh` | Keeps properly paired, primary reads with MAPQ >= 10 (`samtools view -q 10 -f 2 -F 2308`); duplicates are kept. Every later step reads these filtered BAMs. | `hisat2_env_fixed` |
+| `02.4_BamMerge_With_replicate_counts_array.sh` | Merges the filtered replicate BAMs (Step 2.3.1) of each condition, one condition per array task. | `hisat2_env_fixed` |
 
 **2.1 Build the index (once).** Skip this if the eight `CtarK1_index.*.ht2` files already exist in `00_Cxt_Indexed_Genome/hisatIndex/`. The script uses relative paths (`cd Cxt_Genome`), so submit it from the folder that contains a `Cxt_Genome/` folder with `CtarK1.fa` in it; the index is written to that same folder. If you saved the genome somewhere else, edit the `cd Cxt_Genome` and `hisat2-build` lines to match. Either way, the index must end up in `00_Cxt_Indexed_Genome/hisatIndex/`, which is where Step 2.2 looks for it.
 
@@ -250,12 +257,12 @@ mkdir -p logs
 sbatch 02.1_runBuildCtark1Genome_alpine.sh
 ```
 
-**2.2 Align.** Array numbering here starts at 0, so the array is `0-(N-1)`:
+**2.2 Align.** The sample list `FastqTrimmed.txt` must be in `<P>/02_Cxt_Alignment`, where 02.2 and every QC script read it. Array numbering here starts at 0, so the array is `0-(N-1)`:
 
 ```bash
 mkdir -p logs
-ls <fastp_out_dir> | grep '_R1_' | grep 'trimmed' > FastqTrimmed.txt
-N=$(wc -l < FastqTrimmed.txt)
+ls <fastp_out_dir> | grep '_R1_' | grep 'trimmed' > <P>/02_Cxt_Alignment/FastqTrimmed.txt
+N=$(wc -l < <P>/02_Cxt_Alignment/FastqTrimmed.txt)
 sbatch --array=0-$((N-1))%20 02.2_Cxt_AlignArray_Hisat.sh
 ```
 
@@ -290,10 +297,20 @@ Check with `ls <outdir>/*.bam | wc -l` (should equal N) and `sacct`. A task fail
 
 **2.3.5 QC.** After 2.3, run `sbatch <path_to_repo>/CUT-RUN/02_Cxt_Alignment/02.3.5_QC_align.sh` from `02_Cxt_Alignment`. It checks every HISAT2 log for a final alignment rate and every BAM with `samtools quickcheck` and for an index, and warns about alignment rates below 20%.
 
+**2.3.1 Filter reads.** After 2.3.5, keep properly paired, primary reads with MAPQ >= 10 (`samtools view -q 10 -f 2 -F 2308`; duplicates are kept). The unfiltered BAMs hold HISAT2's secondary alignments and low-MAPQ multi-mapped reads, which bamCompare and MACS2 would otherwise count. The script header explains the filter:
+
+```bash
+mkdir -p logs <path>/02.3.1_Cxt_BamFiltered
+ls <path>/02.3_Cxt_BamConverted/*-Cxt.bam > <path>/02.3.1_Cxt_BamFiltered/bam_file_list.txt
+sbatch --array=1-$(wc -l < <path>/02.3.1_Cxt_BamFiltered/bam_file_list.txt) 02.3.1_Filter_Bams_array.sh
+```
+
+**2.3.2 QC.** After 2.3.1, run `sbatch --dependency=afterok:<2.3.1 jobid> <path_to_repo>/CUT-RUN/02_Cxt_Alignment/02.3.2_QC_filter.sh`. It checks that every sample has a filtered BAM and index that passes `samtools quickcheck` with reads kept, and warns about samples that kept far fewer reads than others of their target.
+
 **2.4 Merge replicates.** The array size is the number of conditions, not samples. Build the conditions list, then submit with that size:
 
 ```bash
-bamdir=<path>/02.3_Cxt_BamConverted
+bamdir=<path>/02.3.1_Cxt_BamFiltered
 mergedir=<path>/02.4_Cxt_BamMerged_with_replicate_count
 mkdir -p logs $mergedir
 ls ${bamdir}/*.bam | xargs -n1 basename | sed 's/-R[0-9]-Cxt\.bam//' | sort -u > ${mergedir}/conditions.txt
@@ -315,18 +332,22 @@ sbatch 03.1_New_flags_Macs2_PeakCalling_with_replicate_count.sh
 
 - Input controls (names containing `-IN-`) are skipped as samples.
 - ME (H3K9me3) samples are called with `--broad`. AC and SR samples use MACS2's default narrow peak calling.
-- BAMs are treated as paired-end (`-f BAMPE`), duplicates are kept (`--keep-dup all`), and the effective genome size is 800,000,000.
+- BAMs are treated as paired-end (`-f BAMPE`), duplicates are kept (`--keep-dup all`), the effective genome size is 800,000,000, the local background window is `--slocal 2372`, and the q-value cutoff is the default 0.05.
 - Each sample is compared against the merged input of the same treatment and day, `<TREATMENT>-IN-<DAY>-rep*-merged-sorted.bam`, so Day 3 samples use the Day 3 input. The job log prints the input used for each sample.
 - Output goes to `03.1_MacsPeaks_with_replicate_count/<sample>/`, with the MACS2 messages for all samples appended to `macs2.log`. Rerunning redoes every sample and overwrites its outputs.
 - Samples with no input control, or no `rep<digits>` in the name, are reported and skipped. The job stops if MACS2 itself fails.
 
 **3.2 QC.** After MACS2, run `bash <path_to_repo>/CUT-RUN/03_MACS2_Peaks_New_Peaks/03.2_QC_peaks.sh` from `03_MACS2_Peaks_New_Peaks`. It checks that every condition has a peak file with peaks, and reads the control file MACS2 recorded in each `_peaks.xls` to confirm it is from the same day as the sample. It warns about conditions with less than 25% of the median peak count for their target.
 
+**3.3 and 3.4 Peak reproducibility (report only).** `03.3_PerReplicate_Macs2_array.sh` (array 1-72) calls peaks on each filtered replicate BAM with the same settings and pooled same-day input as 3.1. Then, on a compute node with `homer_env` active (for bedtools), `bash 03.4_Peak_Reproducibility.sh` counts how many pooled peaks overlap peaks in at least 2 of 3 replicates. Nothing downstream uses these peaks. Results of the final run: `CUT-RUN/QC/results_final_2026-12/peak_reproducibility.tsv`.
+
 ### Step 4: deepTools (`CUT-RUN/04_Deeptools`)
 
-Environment for all Step 4 scripts: `deeptools_kernel_v2`. Submit from `04_Deeptools`, except the two representative-replicate scripts (4.2 and 4.3 below), which are submitted from their own subfolders.
+Environment for all Step 4 scripts: `deeptools_kernel_v2`. Submit from `04_Deeptools` in the repo (but `04.0.7`, `04.1` and `04.1.2` from the pipeline folder `$P/04_Deeptools`, see "Where to run each script"), except the two representative-replicate scripts (4.2 and 4.3 below), which are submitted from their own subfolders.
 
-**4.0 Input-subtracted bigWigs** (`00_Create_Bigwigs_Individual_Bams_ARRAY.sh`). One BAM per array task; each treatment BAM from Step 2.3 is compared with an input BAM from the same treatment and day using `bamCompare` (subtract, BPM-normalized). Inputs are paired by position: the Nth replicate of a treatment, target and day gets the Nth input replicate of that treatment and day, so replicate numbers need not match (BF-AC-D3 R1, R4, R5 get inputs R1, R2, R3):
+**4.0.4 Input QC.** After Step 2.3.1, `sbatch 04.0.4_QC_input_correlation.sh` correlates the input BAMs (10 kb bins, Spearman and Pearson) and flags any input that disagrees with the other two of its site and day. Results of the final run: `CUT-RUN/QC/results_final_2026-12/input_correlation/`.
+
+**4.0 Input-subtracted bigWigs** (`00_Create_Bigwigs_Individual_Bams_ARRAY.sh`). One BAM per array task; each filtered treatment BAM from Step 2.3.1 is compared with the pooled input of the same treatment and day from Step 2.4 (`<TREATMENT>-IN-<DAY>-rep*-merged-sorted.bam`, the same input used for peak calling) using `bamCompare`: each BAM is BPM-normalized on its own, then the input is subtracted bin by bin:
 
 ```bash
 mkdir -p logs
@@ -338,17 +359,19 @@ Output: `<sample>_inputsubtracted.bw` in `00_BigWig_Files_Individual_Bams/`. Fin
 
 **4.0.5 and 4.0.6 QC.** After 4.0, run `bash <path_to_repo>/CUT-RUN/04_Deeptools/04.0.5_QC_bigwig.sh` from `04_Deeptools`. It checks for one non-empty bigWig per treatment BAM and reads the newest bigWig logs to confirm each one used an input from the same day. Before 4.1, run `sbatch <path_to_repo>/CUT-RUN/04_Deeptools/04.0.6_QC_tss.sh` and queue 4.1 behind it. It checks that `CtarK1_TSS_excl_artifacts.bed` has 1 bp rows with a strand and that every contig name in it is in the BAM header; if the names did not match, every plot would come out flat without an error.
 
+**4.0.7 bigWig lists.** From `$P/04_Deeptools`, run `bash <path_to_repo>/CUT-RUN/04_Deeptools/04.0.7_Make_bw_chunks.sh`. It writes `bw_chunks/chunk_<GROUP>.txt` (18 bigWigs per group), which 4.1 reads, and stops if a chunk file already exists.
+
 **4.1 Signal matrices** (`04.1_ComputeMatrix_Individual_array.sh`). One group (BF, MP, SF, ZH) per array task, TSS -2 kb to +2 kb. It reads the bigWigs listed in `bw_chunks/chunk_<GROUP>.txt` and the `CtarK1_TSS_excl_artifacts.bed` regions, and writes `matrix_<GROUP>.gz` and `region_<GROUP>.bed`:
 
 ```bash
 ls bw_chunks/
-sbatch 04.1_ComputeMatrix_Individual_array.sh
+sbatch <path_to_repo>/CUT-RUN/04_Deeptools/04.1_ComputeMatrix_Individual_array.sh
 ```
 
 **4.1.2 Combine the groups** (`04.1.2_ComputeMatrix_Individual_array_RUN_THIS_AFTER.sh`). Run after 4.1 has finished for every group. It uses `computeMatrixOperations cbind` to put the samples of all four groups side by side:
 
 ```bash
-sbatch 04.1.2_ComputeMatrix_Individual_array_RUN_THIS_AFTER.sh
+sbatch <path_to_repo>/CUT-RUN/04_Deeptools/04.1.2_ComputeMatrix_Individual_array_RUN_THIS_AFTER.sh
 computeMatrixOperations info -m matrix_combined_gene_only_bed_file.gz
 ```
 
@@ -370,7 +393,7 @@ mkdir -p logs
 sbatch 04.3_HeatMap_Individual_Bams_By_Treatment_updated.sh "Base Title"
 ```
 
-The sample list s read from the combined matrix, so no other input files are needed. Outputs: `Figures/matrix_<TARGET>_<DAY>_all_pops_heatmap.png` and `matrix_<TARGET>_<DAY>_all_pops.gz`. The log ends with a list of the heatmaps and their sizes.
+The sample list is read from the combined matrix, so no other input files are needed. Outputs: `Figures/matrix_<TARGET>_<DAY>_all_pops_heatmap.png` and `matrix_<TARGET>_<DAY>_all_pops.gz`. The log ends with a list of the heatmaps and their sizes.
 
 **4.2 Representative-replicate profile plots** (`04.2_Representative_Replicates/04.2_All_Marks_By_Day_Profile_HardCoded_Yaxis.sh`). Run after 4.1.2. One plot per target (AC, ME, SR) and day (D1, D3), with one line per group (BF, MP, ZH, SF), each drawn from a single representative replicate so the four groups can be compared on one graph. It is a single job (not an array) with 2 CPUs, 64 GB and 1 hour. Submit from `04_Deeptools/04.2_Representative_Replicates`:
 
@@ -432,7 +455,7 @@ Raw sequencing reads are not included in this repository. The raw FASTQs, named 
 - [x] Document the `Cxt_Genome` path in `02.1` (it follows where the genome is saved)
 - [x] Move the conda environment specs to Alpine_Conda_Envs
 - [x] Confirm which environment the Step 2 scripts use (`hisat2_env_fixed`; `rnaPseudo_clean2` has no HISAT2, samtools or MultiQC)
-- [ ] Add the `multiqc_env` and `hisat2_env_fixed` specs to Alpine_Conda_Envs (the `Config_heavy.pl` `@` fix stays a documented manual step: `CUT-RUN/GOTCHAS.md`, `CUT-RUN/RERUN_2026-11.md`)
+- [x] Add the `multiqc_env` and `hisat2_env_fixed` specs to Alpine_Conda_Envs (the `Config_heavy.pl` `@` fix stays a documented manual step: `CUT-RUN/GOTCHAS.md`, `CUT-RUN/RERUN_2026-11.md`)
 - [ ] Back up pipeline results and raw reads off scratch (earlier results are backed up; the final Dec 8–9, 2026 outputs of Steps 5–7 are not yet; scratch purge about Feb 18, 2027)
 - [x] Use one `--mail-user` address across all scripts
 - [ ] Delete superseded outputs on scratch, then rename the dated output folders (e.g. `05_DiffBind_2026-12-08_group`) and update the scripts that read them, in one commit

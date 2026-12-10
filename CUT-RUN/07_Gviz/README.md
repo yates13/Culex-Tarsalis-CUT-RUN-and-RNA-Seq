@@ -9,7 +9,7 @@ Figures of individual DiffBind sites near genes: gene model, coverage of both gr
 | `07.2_Gviz_All_Contrasts_array.sh` | Runs 07.1 for all 24 contrasts x 2 directions (48 array tasks). |
 | `Gvis_Analysis_SY.R` | Original NAS version; not used for results. |
 
-Environment: `gviz_env` (`CUT-RUN/envs/gviz_env.full.yml`). Submit from `$RUN/07_Gviz` after `mkdir -p logs`.
+Environment: `gviz_env` (`CUT-RUN/envs/gviz_env.full.yml`). Submit from this folder after `mkdir -p logs`; outputs go to `$RUN/07_Gviz` by full path.
 
 ## Running
 

@@ -36,8 +36,8 @@
 #        (SLURM opens the log files before the script starts, so this folder
 #         must exist ahead of time or the job fails with no log.)
 #   2. Build the file list. Task N processes line N+1 of this file:
-#        ls <fastp_out_dir> | grep '_R1_' | grep 'trimmed' > FastqTrimmed.txt
-#        wc -l FastqTrimmed.txt        # <- this number is N
+#        ls <fastp_out_dir> | grep '_R1_' | grep 'trimmed' > <P>/02_Cxt_Alignment/FastqTrimmed.txt   (02.2 reads it there)
+#        wc -l <P>/02_Cxt_Alignment/FastqTrimmed.txt # <- this number is N
 #
 # CHANGING THE ARRAY SIZE TO MATCH YOUR SAMPLE COUNT
 #   This script counts tasks from 0, not 1. If FastqTrimmed.txt has N lines,
@@ -46,7 +46,7 @@
 #     - Array larger than the list: extra tasks find no line and quietly
 #       do nothing, so a successful job does NOT prove every sample ran.
 #   Either edit the "#SBATCH --array" line, or override it at submission:
-#        N=$(wc -l < FastqTrimmed.txt)
+#        N=$(wc -l < <P>/02_Cxt_Alignment/FastqTrimmed.txt)
 #        sbatch --array=0-$((N-1))%20 02.2_Cxt_AlignArray_Hisat.sh
 #   Other useful forms:
 #        sbatch --array=0-$((N-1)) script.sh    # no limit on simultaneous tasks

@@ -2,7 +2,7 @@
 ################################################################################
 # STEP 4.0.7: list each group's bigWigs for 04.1 (bw_chunks/chunk_<GROUP>.txt)
 #
-# RUN:     cd $RUN/04_Deeptools && bash 04.0.7_Make_bw_chunks.sh [out_dir]
+# RUN:     cd $RUN/04_Deeptools && bash $REPO/CUT-RUN/04_Deeptools/04.0.7_Make_bw_chunks.sh [out_dir]
 #          (ls only, seconds; login node is fine). out_dir defaults to bw_chunks.
 # NEEDS:   Step 4.0 bigWigs (00_BigWig_Files_Individual_Bams/*_inputsubtracted.bw)
 # OUTPUT:  <out_dir>/chunk_BF.txt, chunk_MP.txt, chunk_SF.txt, chunk_ZH.txt:

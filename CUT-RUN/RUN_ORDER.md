@@ -13,10 +13,11 @@ Genome CtarK1 (14,713 MAKER genes); reads filtered to MAPQ >= 10, proper pairs, 
 |---|---|---|---|---|
 | **1** | `01_Cxt_FastP/01.0.1_Merge_Sequencing_Rounds.sh` | `bash` | anywhere | raw FASTQs in place |
 | | `01.0.2_Md5sum_Check.sh` | `bash` (submits itself) | anywhere | 1.0.1 |
-| | `01.0.3_QC_raw.sh` (QC) | `bash` | repo folder | 1.0.2 |
-| | `01.1_fastp_Cxt.sh` | `sbatch`, array 1-96 | repo folder | 1.0.3 |
+| | `01.0.3_QC_raw.sh` (QC) | `bash` | repo folder | 1.0.2 and `FastqTrimmed.txt`, so in practice after the rename |
+| | `01.1_fastp_Cxt.sh` | `sbatch`, array 1-96 | repo folder | 1.0.2 |
 | | `01.1_fix_sample_names.sh` | `bash` | `01.1_Cxt_fastp_out` | 1.1 |
-| | `01.1.5_QC_fastp.sh` (QC) | `bash` | repo folder | rename |
+| | `FastqTrimmed.txt` (commands in `02_Cxt_Alignment/HOW_TO_MAKE_FASTQTRIMMED_FILE`) | by hand | `$P/02_Cxt_Alignment` | rename |
+| | `01.1.5_QC_fastp.sh` (QC) | `bash` | repo folder | `FastqTrimmed.txt` |
 | | `01.2_multiqc_fastp.sh` | `sbatch` | repo folder | 1.1.5 |
 | **2** | `02_Cxt_Alignment/02.1_runBuildCtark1Genome_alpine.sh` | `sbatch` (once) | folder containing `Cxt_Genome/` | genome FASTA |
 | | `02.2_Cxt_AlignArray_Hisat.sh` | `sbatch`, array 0-95 | repo folder | Step 1, 2.1 |

@@ -38,7 +38,7 @@
 # QC:      02.3.2_QC_filter.sh
 #
 # BEFORE SUBMITTING (run from 02_Cxt_Alignment):
-#   mkdir -p logs 02.3.1_Cxt_BamFiltered   (pipeline folder, not the repo)
+#   mkdir -p logs <path>/02.3.1_Cxt_BamFiltered   (logs/ where you submit; the output folder holds the list)
 #   ls <path>/02.3_Cxt_BamConverted/*-Cxt.bam > <path>/02.3.1_Cxt_BamFiltered/bam_file_list.txt
 #   sbatch --array=1-$(wc -l < <path>/02.3.1_Cxt_BamFiltered/bam_file_list.txt) 02.3.1_Filter_Bams_array.sh
 #
