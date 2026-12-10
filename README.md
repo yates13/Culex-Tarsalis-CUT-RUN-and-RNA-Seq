@@ -59,14 +59,14 @@ Each step activates its own conda environment.
 | `diffbind_env` | Step 5, DiffBind | DiffBind 3.20.0, edgeR 4.8.2 | [here](CUT-RUN/envs/diffbind_env.full.yml) · [Alpine_Conda_Envs](https://github.com/yates13/Alpine_Conda_Envs/blob/main/envs/locked/diffbind_env.full.yml) |
 | `gviz_env` | Steps 7.1 and 7.2, Gviz figures | Gviz 1.54.0, txdbmaker 1.6.2, R 4.5.3 | [here](CUT-RUN/envs/gviz_env.full.yml) · [Alpine_Conda_Envs](https://github.com/yates13/Alpine_Conda_Envs/blob/main/envs/locked/gviz_env.full.yml) |
 
-The environment specs are kept in a separate repository, [Alpine_Conda_Envs](https://github.com/yates13/Alpine_Conda_Envs): one `.yml` file per environment in `envs/`, exact-version snapshots in `envs/locked/`, `projects/CUT-RUN.txt` listing the seven envs this pipeline uses, and scripts to build and check them in `/projects`. The snapshots used for the 2026-11 rerun are also frozen in this repo in [`CUT-RUN/envs/`](CUT-RUN/envs/). After any rebuild of `hisat2_env_fixed`, redo the "@" fix in its `Config_heavy.pl` (see the Alpine_Conda_Envs README). That repository's README also explains how to install Miniforge first. To build the environments:
+The environment specs are kept in a separate repository, [Alpine_Conda_Envs](https://github.com/yates13/Alpine_Conda_Envs): one `.yml` file per environment in `envs/`, exact-version snapshots in `envs/locked/`, `projects/CUT-RUN.txt` listing the eight envs this pipeline uses, and scripts to build and check them in `/projects`. The snapshots used for the 2026-11 rerun are also frozen in this repo in [`CUT-RUN/envs/`](CUT-RUN/envs/). Install Miniforge first ("Before you start" in the Alpine_Conda_Envs README). After any build or rebuild of `hisat2_env_fixed`, redo the "@" fix in its `Config_heavy.pl` (last section of that README, and `GOTCHAS.md`): the locked snapshot does not capture it. To build the environments:
 
 ```bash
 cd /projects/<your_username>
 git clone https://github.com/yates13/Alpine_Conda_Envs.git
 cd Alpine_Conda_Envs
 bash scripts/setup_conda.sh                  # one time: sends envs and the package cache to /projects
-sbatch scripts/build_envs.sbatch fastp_env   # repeat for multiqc_env, hisat2_env_fixed, macs2_env, homer_env, deeptools_kernel_v2, diffbind_env
+sbatch scripts/build_envs.sbatch fastp_env   # repeat for multiqc_env, hisat2_env_fixed, macs2_env, homer_env, deeptools_kernel_v2, diffbind_env, gviz_env
 bash scripts/verify_envs.sh                  # confirms each environment is intact
 ```
 
