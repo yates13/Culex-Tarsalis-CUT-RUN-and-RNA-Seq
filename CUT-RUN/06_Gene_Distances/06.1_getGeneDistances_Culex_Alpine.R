@@ -1,7 +1,7 @@
 ################################################################################
 # STEP 6.1 (ALPINE): peak-to-gene distances for the 24 DiffBind contrasts (18 vs BF/SF + 6 ZH vs MP)
 #
-# Alpine version of getGeneDistances_Culex_SY_Main_GTF_v3_offset.R. The
+# Alpine version of the NAS script getGeneDistances_Culex_SY_Main_GTF_v3_offset.R (its updated copy here is 06.1_getGeneDistances_Culex_NAS.R). The
 # functions are the same as that script; only the CONFIG at the bottom differs
 # (Alpine paths, the new DiffBind file names, the MAKER gene GTF). The NAS/RStudio
 # version is 06.1_getGeneDistances_Culex_NAS.R (same functions, NAS paths).

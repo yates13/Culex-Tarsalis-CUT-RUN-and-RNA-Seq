@@ -448,7 +448,7 @@ Raw sequencing reads are not included in this repository. The raw FASTQs, named 
 ## TODO
 
 - [x] Add the R scripts (including `Gvis_Function`) to the repo and document how to run them
-- [ ] Rebuild the lost conda environments (`fastp_env`, `macs2_env`, `deeptools_kernel_v2`) in `/projects` from the specs in [Alpine_Conda_Envs](https://github.com/yates13/Alpine_Conda_Envs) and confirm they work with `bash scripts/verify_envs.sh`
+- [x] Rebuild the lost conda environments (`fastp_env`, `macs2_env`, `deeptools_kernel_v2`) in `/projects` from the specs in [Alpine_Conda_Envs](https://github.com/yates13/Alpine_Conda_Envs) and confirm they work with `bash scripts/verify_envs.sh`
 - [x] Switch Steps 3 and 4.0 to same-day input controls (November 2026)
 - [x] Finish updating the scripts through Step 4, including the representative-replicate scripts
 - [x] Remove the HOMER step (not part of this analysis)

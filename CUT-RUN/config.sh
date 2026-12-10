@@ -24,7 +24,7 @@ export ENV_MULTIQC="$CONDA_ENVS/multiqc_env"
 export ENV_HISAT2="$CONDA_ENVS/hisat2_env_fixed"   # 02.x scripts run HISAT2 and samtools from this env
 export ENV_MACS2="$CONDA_ENVS/macs2_env"
 export ENV_DEEPTOOLS="$CONDA_ENVS/deeptools_kernel_v2"
-export ENV_HOMER="$CONDA_ENVS/homer_env"
+export ENV_BEDTOOLS="$CONDA_ENVS/homer_env"   # bedtools for 03.4; the HOMER step was removed
 
 # ---- Reference: assembly CtarK1 ----
 export GENOME_FA="$SCRATCH/RNA_Seq/Genome/CtarK1.fa"
@@ -46,7 +46,6 @@ export ALIGN_DIR="$ROUND/02_Cxt_Alignment"
 export BAM_FILT_DIR="$ALIGN_DIR/02.3.1_Cxt_BamFiltered"   # Step 2.3.1: filtered BAMs, used by 2.4 and 4.0
 export PEAKS_DIR="$ROUND/03_MACS2_Peaks_New_Peaks"
 export DEEPTOOLS_DIR="$ROUND/04_Deeptools"
-export HOMER_DIR="$ROUND/05_HomerAnnotation"
 
 # ---- Slurm settings (for reference; #SBATCH lines cannot read variables) ----
 # --partition=acpu  --qos=cpu-normal  --mail-type=END,FAIL
@@ -89,9 +88,9 @@ expect_lines() {
 check_config() {
     local v
     for v in SCRATCH PROJECTS CONDA_BASE CONDA_ENVS ENV_FASTP ENV_MULTIQC \
-             ENV_HISAT2 ENV_MACS2 ENV_DEEPTOOLS ENV_HOMER GENOME_FA GTF PIPE \
+             ENV_HISAT2 ENV_MACS2 ENV_DEEPTOOLS ENV_BEDTOOLS GENOME_FA GTF PIPE \
              REPO RAW_DIR GENOME_DIR HISAT2_INDEX_DIR ROUND FASTP_DIR FASTP_OUT \
-             ALIGN_DIR PEAKS_DIR DEEPTOOLS_DIR HOMER_DIR; do
+             ALIGN_DIR PEAKS_DIR DEEPTOOLS_DIR; do
         if [[ -e "${!v}" ]]; then
             echo "ok       $v = ${!v}"
         else
