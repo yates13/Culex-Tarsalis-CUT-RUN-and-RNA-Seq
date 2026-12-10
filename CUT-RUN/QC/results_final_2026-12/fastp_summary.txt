@@ -1,0 +1,5 @@
+PASS  96 samples: trimmed R1/R2 and fastp report present
+WARN  BF-ME-D3-R3-Cxt: 9338388 reads after filtering (median for ME: 42559576)
+WARN  MP-AC-D3-R1-Cxt: 8962442 reads after filtering (median for AC: 37736128)
+WARN  MP-ME-D1-R2-Cxt: 9677698 reads after filtering (median for ME: 42559576)
+---- fastp: 0 FAIL, 3 WARN  (Wed Dec  2 12:47:58 MST 2026)

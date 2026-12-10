@@ -1,0 +1,2 @@
+PASS  32 conditions merged; replicate tags and read totals match
+---- merge: 0 FAIL, 0 WARN  (Fri Nov 20 19:06:35 MST 2026)

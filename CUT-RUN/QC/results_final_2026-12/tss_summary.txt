@@ -1,0 +1,3 @@
+PASS  14710 TSS rows, all 1 bp with a strand
+PASS  every TSS contig is in the BAM header
+---- tss: 0 FAIL, 0 WARN  (Tue Nov 24 13:11:25 MST 2026)

@@ -1,0 +1,9 @@
+WARN  BF-ME-D3-R3-Cxt: 2587706 reads kept, below 0.25 x the ME median (14558597)
+WARN  MP-AC-D3-R1-Cxt: 3354504 reads kept, below 0.25 x the AC median (13875709)
+WARN  MP-ME-D1-R2-Cxt: 3457660 reads kept, below 0.25 x the ME median (14558597)
+PASS  96 filtered BAMs present; median % kept by target:
+      AC: 80.98%
+      ME: 78.20%
+      IN: 80.86%
+      SR: 80.58%
+---- filter: 0 FAIL, 3 WARN  (Fri Nov 20 17:20:28 MST 2026)

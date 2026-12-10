@@ -1,0 +1,3 @@
+PASS  72 bigWigs present and non-empty
+PASS  every bigWig used an input from the same day (job 36066032)
+---- bigwig: 0 FAIL, 0 WARN  (Fri Nov 20 19:11:29 MST 2026)

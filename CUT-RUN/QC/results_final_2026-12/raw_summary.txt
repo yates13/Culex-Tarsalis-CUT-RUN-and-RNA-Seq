@@ -1,0 +1,4 @@
+PASS  192 FASTQs in 00_Merged_Raw (2 x 96 samples)
+PASS  no checksum failures (191 OK)
+WARN  1 file(s) with no .md5 to check: MP-AC-D3-R1-Cxt_R2_001.fastq.gz 
+---- raw: 0 FAIL, 1 WARN  (Thu Nov 19 11:20:15 MST 2026)

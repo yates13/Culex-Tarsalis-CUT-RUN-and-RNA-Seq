@@ -1,0 +1,4 @@
+WARN  SF-AC-D1-R1-Cxt: HISAT2 alignment rate 8.29% (below 20%)
+PASS  96 samples: HISAT2 log complete, BAM intact and indexed
+INFO  HISAT2 rate min 8.29, median 43.63, max 50.59
+---- align: 0 FAIL, 1 WARN  (Thu Nov 19 11:21:52 MST 2026)
