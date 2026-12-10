@@ -1,6 +1,6 @@
 # CUT-RUN run order
 
-Every script in `CUT-RUN/`, in the order it runs, with what it waits for. Details for Steps 1-4 are in the top-level `README.md`; each script's header gives its inputs, outputs and settings.
+Every script in `CUT-RUN/`, in the order it runs, with what it waits for. Details for Steps 1-4 are in the top-level `README.md`; each script's header gives its inputs, outputs and settings. Steps 6 and 7 have their own READMEs (`06_Gene_Distances/README.md`, `07_Gviz/README.md`); the QC tables of the final run are in `QC/results_final_2026-12/`.
 
 `P` = the pipeline output folder (`.../Round1_Round2_With_Duplicates`). Run `mkdir -p logs` in every folder you submit from. QC scripts exit 1 on FAIL, so a job queued behind them with `--dependency=afterok` is cancelled.
 
@@ -29,7 +29,7 @@ Genome CtarK1 (14,713 MAKER genes); reads filtered to MAPQ >= 10, proper pairs, 
 | | `02.4.5_QC_merge.sh` (QC) | `sbatch` | `$P/02_Cxt_Alignment` | 2.4 |
 | **3** | `03_MACS2_Peaks_New_Peaks/03.1_New_flags_Macs2_PeakCalling_with_replicate_count.sh` | `sbatch` | `$P/03_MACS2_Peaks_New_Peaks` | 2.4.5 |
 | | `03.2_QC_peaks.sh` (QC) | `bash` | `$P/03_MACS2_Peaks_New_Peaks` | 3.1 |
-| | `03.3_PerReplicate_Macs2_array.sh` (QC: per-replicate peaks) | `sbatch`, array 1-72 | `$P/03_MACS2_Peaks_New_Peaks` | 2.3.1 |
+| | `03.3_PerReplicate_Macs2_array.sh` (QC: per-replicate peaks) | `sbatch`, array 1-72 | `$P/03_MACS2_Peaks_New_Peaks` | 2.3.1, 2.4.5 (pooled same-day input) |
 | | `03.4_Peak_Reproducibility.sh` (QC) | `bash` on a compute node (`acompile`) | `$P/03_MACS2_Peaks_New_Peaks` | 3.1, 3.3 |
 | **4** | `04_Deeptools/04.0.4_QC_input_correlation.sh` (QC) | `sbatch` | `$P/04_Deeptools` | 2.3.2 |
 | | `00_Create_Bigwigs_Individual_Bams_ARRAY.sh` | `sbatch`, array 1-72 | `$P/04_Deeptools` | 2.4.5 (pooled same-day input) |
@@ -49,7 +49,7 @@ Genome CtarK1 (14,713 MAKER genes); reads filtered to MAPQ >= 10, proper pairs, 
 | | `06.1_getGeneDistances_Culex.sh [FDR]` | `sbatch` | folder with `logs/` | 5.0, 6.0 |
 | | `06.2_Add_Gene_Names.sh` | `sbatch --dependency=afterok:<6.1>` | folder with `logs/` | 6.1 |
 | **7** | `07_Gviz/07.0_Make_Gviz_Meta.sh` | `bash` (once) | anywhere | 2.3.1, 3.1, 4.0, REP_MAP |
-| | `07.1_Gviz_Culex.sh <target> <ref> <mark> <day> <FDR> <up/down> <topN> [mean/replicates]` | `sbatch` (`--time=01:00:00` for many plots) | `$P/07_Gviz` | 5.0, 7.0 |
+| | `07.1_Gviz_Culex.sh <target> <ref> <mark> <day> <FDR> <up/down> <topN> [mean/replicates] [gene IDs]` | `sbatch` (`--time=01:00:00` for many plots) | `$P/07_Gviz` | 5.0, 7.0 |
 | | `07.2_Gviz_All_Contrasts_array.sh [FDR] [topN] [mean/replicates]` (top genes of all 24 contrasts, both directions) | `sbatch`, array 0-47 | `$P/07_Gviz` | 5.0, 7.0, one earlier 7.1 run (builds `reference/`) |
 
 ## What `Rebuild_From_Step2.3.1.sh` chains
